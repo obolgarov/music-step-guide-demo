@@ -19,6 +19,23 @@ write them. See PLAN.md, section 4.5.
   exports) and "Main files".
 - `src/__test__/directoryReadmes.test.ts` fails when a directory has no README.
 
+## Architecture (PLAN.md, section 4)
+
+- The root of `src/` is architectural layers: `app`, `domain`, `features`, `infrastructure`,
+  `shared`, `test-support`. Inside them, code is grouped by what the app does.
+- `domain/<name>/`: business rules only (plain TypeScript). Each domain owns its types; a domain
+  imports another domain only in its translation files (`from<Other>.ts`).
+- `features/<feature>/<use-case>/`: one folder per use case (verb–noun, e.g. `add-track/`) holding
+  its logic, views, state and tests; folders named after what the user sees (e.g. `track-list/`)
+  hold views and state several use cases share. Each feature has `data/` (repository, built-in
+  data), `dependencies.ts` and `index.ts`.
+- Every Svelte file is a view. Only the route table (`app/routes.ts`) makes a view a page.
+- `infrastructure/` holds generic technical pieces with no feature knowledge.
+- Imports point down (`app` → `features` → `infrastructure` → `domain`; `shared` anywhere);
+  features import each other only through `index.ts`, never in a cycle.
+- ESLint enforces the import rules; don't silence them. If a rule gets in the way, the code
+  probably belongs in a different layer or feature.
+
 ## Other conventions
 
 - Use pnpm for every command (`pnpm test`, `pnpm lint`, `pnpm check`, `pnpm test:e2e`).
@@ -26,5 +43,6 @@ write them. See PLAN.md, section 4.5.
 - Build only what the current phase needs. No placeholder fields, options or comments for future
   features (e.g. `// later: …`); the roadmap lives in PLAN.md.
 - Unit and integration tests go in a `__test__/` folder next to the files they test;
-  integration tests end in `.integration.test.ts`.
+  integration tests end in `.integration.test.ts`. Non-test helpers used by tests (stubs, shared
+  suites, fixture components) may live in `__test__/` too.
 - Before finishing, run `pnpm lint`, `pnpm check` and `pnpm test`.

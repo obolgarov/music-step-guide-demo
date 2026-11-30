@@ -7,4 +7,4 @@ works on any host without server rewrite rules.
   `/track/:trackId` and extracts the parameters.
 - `hashLocation.svelte.ts`: reactive current path, updated on every `hashchange`.
 
-Used by `App.svelte`. Pages link to each other with plain `<a href="#/...">` links.
+Used by `App.svelte`. Links are built with the paths in [shared/paths.ts](../../shared/paths.ts).

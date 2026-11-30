@@ -1,1 +1,4 @@
-export { default as CatalogPage } from './CatalogPage.svelte';
+export { default as CatalogPage } from './catalog/CatalogPage.svelte';
+export { DanceStepRepository, type NewUserDanceStep } from './data/DanceStepRepository';
+export { loadBuiltInDanceSteps } from './data/loadBuiltInDanceSteps';
+export { stepCatalogDependencies, type StepCatalogDependencies } from './dependencies';

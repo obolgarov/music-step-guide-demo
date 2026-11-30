@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/svelte';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { createTestDependencies } from '@/test-support/renderWithDependencies';
 import App from '../App.svelte';
-import type { AppDependencies } from '../dependencies';
+import type { AppDependencies } from '../createDependencies';
 
 function goTo(hash: string) {
   window.location.hash = hash;

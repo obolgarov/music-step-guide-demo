@@ -1,6 +1,4 @@
-import type { Brand, Origin } from '../shared';
-
-export type TrackId = Brand<string, 'TrackId'>;
+export type TrackId = string;
 
 /** Where a track's media comes from and how to play it. */
 export type TrackSource = { kind: 'youtube'; videoId: string };
@@ -10,5 +8,6 @@ export interface Track {
   id: TrackId;
   title: string;
   source: TrackSource;
-  origin: Origin;
+  /** Built-in tracks ship with the app and are in every track list; user tracks were added. */
+  origin: 'built-in' | 'user';
 }

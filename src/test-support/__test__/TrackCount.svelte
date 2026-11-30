@@ -1,10 +1,10 @@
 <!-- A tiny component used only to test that dependencies reach components through context. -->
 <script lang="ts">
-  import { useDependencies } from '@/app/dependencies';
+  import { tracksDependencies } from '@/features/tracks';
 
   let { label }: { label: string } = $props();
 
-  const { trackRepository } = useDependencies();
+  const { trackRepository } = tracksDependencies.use();
   const trackCount = trackRepository.listTracks().then((tracks) => tracks.length);
 </script>
 

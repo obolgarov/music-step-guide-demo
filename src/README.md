@@ -1,21 +1,19 @@
 # src
 
-All application code. It is organised in vertical slices: features are grouped by what the user
-does, and everything they share is split into a small number of supporting areas.
+All application code. The top level is the architecture; inside each layer, code is grouped by
+what the app does (PLAN.md, section 4).
 
 | Directory                          | Purpose                                                                 |
 | ---------------------------------- | ----------------------------------------------------------------------- |
-| [app/](app/)                       | Startup wiring, routing, the app layout, global styles                  |
-| [features/](features/)             | One folder per feature slice (pages and their logic)                    |
-| [domain/](domain/)                 | The domain model in plain TypeScript: tracks, dance steps, choreography |
-| [infrastructure/](infrastructure/) | Storage backends, repositories, and loading of built-in data            |
-| [built-in/](built-in/)             | Static data files for everything that ships with the app                |
-| [shared/](shared/)                 | Generic UI components used by several features                          |
+| [app/](app/)                       | Startup, router and route table, app layout, styles, composition root   |
+| [domain/](domain/)                 | Business rules only, per domain: media and choreography                 |
+| [features/](features/)             | What the app can do: features made of use cases                         |
+| [infrastructure/](infrastructure/) | Generic technical pieces (storage, media players), no feature knowledge |
+| [shared/](shared/)                 | Generic helpers and UI used anywhere                                    |
 | [test-support/](test-support/)     | Helpers shared by tests                                                 |
 
-Dependencies point one way: `app` → `features` → `domain` / `infrastructure` → `domain`. The
-domain depends on nothing else (enforced by ESLint).
+Imports point down: `app` → `features` → `infrastructure` → `domain`, and any layer may use
+`shared`. ESLint enforces this (see `eslint.config.js`).
 
 - `main.ts`: entry point. Creates the dependencies, then mounts the app.
-- `test-setup.ts`: runs before every test file (jest-dom matchers, cleanup between tests).
 - `__test__/directoryReadmes.test.ts`: checks that every directory has a README like this one.

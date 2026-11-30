@@ -44,42 +44,50 @@ Library, Playwright, ESLint and Prettier.
 
 ## Architecture
 
-Code is organised in **vertical slices**: grouped by what the user does, not by technical layer.
+The top level of `src/` is the architecture; inside each layer, code is grouped by what the app
+does. The full description is in [PLAN.md, section 4](PLAN.md#4-architecture).
 
 ```
 src/
-  app/              startup wiring (dependencies), routing, app layout, global styles and design tokens
-  features/         one folder per feature slice, e.g. track-page/, step-catalog/
-  domain/           framework-free TypeScript domain model
-  infrastructure/   storage backends, repositories, loading of built-in data
-  built-in/         static data files for built-in tracks, steps and choreographies
+  app/              startup, router and route table, app layout, styles, composition root
+  domain/           business rules only: media/, choreography/
+  features/         what the app can do: tracks/, choreography/, step-catalog/
+  infrastructure/   generic technical pieces: storage/, media-players/
+  shared/           generic helpers and UI: ui/, paths.ts, formatTime.ts, …
   test-support/     helpers shared by tests
-  shared/ui/        generic, domain-free UI components (when first needed)
 ```
+
+A feature is a system made of **use cases**, one folder each, named verb–noun (`add-track/`),
+holding the use case's logic, views, state and tests. Folders named after what the user sees
+(`track-list/`) hold views and state several use cases share. Each feature also has `data/`
+(repository and built-in data), `dependencies.ts` (what it needs from the outside) and `index.ts`
+(its public API). Every Svelte file is a view; only the route table in `app/routes.ts` makes a
+view a page.
 
 **Every directory under `src/` has a `README.md`** explaining its purpose and how it fits with
 the rest of the app. Start with [src/README.md](src/README.md). These READMEs are written and
 kept up to date by coding agents (see [CLAUDE.md](CLAUDE.md)), and a test fails if one is
 missing.
 
-Rules (enforced by ESLint where possible):
+Rules (enforced by ESLint):
 
-- **Import a slice through its public `index.ts`** (`@/features/track-page`), never its internal
-  files. Inside a slice, use relative imports.
-- **The domain is plain TypeScript**: no Svelte, and no imports from features, infrastructure,
-  app or UI code.
+- **Imports point down:** `app` → `features` → `infrastructure` → `domain`; any layer may use
+  `shared`, which knows nothing about the app.
+- **Use another feature through its `index.ts`** (`@/features/tracks`), never its files, and never
+  in a cycle. Inside a feature, use relative imports.
+- **Domains own their types.** A domain uses another domain's types only in its translation files
+  (`from<Other>.ts`).
 - **Use the `@/` alias** (points to `src/`) to import from another area.
 - **Names come from the glossary** in [PLAN.md, section 3.0](PLAN.md#30-glossary-shared-vocabulary).
 
-### Adding a feature
+### Adding to a feature
 
-1. Create `src/features/<feature-name>/` with its components and state (`*.svelte.ts`).
-2. Export only what other code needs from `src/features/<feature-name>/index.ts`.
-3. If the feature adds a page, add a route in `src/app/routes.ts`.
-4. Put domain rules in `src/domain/`. Put unit and component tests in a `__test__/` folder next to
-   the files they test (e.g. `src/app/router/__test__/matchRoute.test.ts`).
-5. Add new domain terms to the glossary.
-6. Write the slice's `README.md` using the feature template (PLAN.md, section 4.5).
+1. Add a use case folder to the feature, e.g. `src/features/tracks/reset-track-title/`, with the
+   use case function, its views and state, and tests in `__test__/`.
+2. Export what other code needs from the feature's `index.ts`.
+3. If it adds a page, add a route in `src/app/routes.ts` and a path in `src/shared/paths.ts`.
+4. Put new business rules in `src/domain/`, and new domain terms in the glossary.
+5. Write the folder's `README.md` and update the feature's README (PLAN.md, section 4.5).
 
 ### Styling
 

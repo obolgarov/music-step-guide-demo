@@ -2,8 +2,7 @@
  * A media player for tests: it plays nothing, and the test controls time and events.
  * Use it instead of YouTube so tests are fast, deterministic and work offline.
  */
-import type { TrackSource } from '@/domain/media';
-import { seconds, type Seconds } from '@/domain/shared';
+import type { Seconds, TrackSource } from '@/domain/media';
 import {
   ListenerSet,
   parseYouTubeLink,
@@ -12,18 +11,18 @@ import {
   type PlaybackStatus,
   type TrackLookupResult,
   type Unsubscribe,
-} from '@/features/playback';
+} from '@/infrastructure/media-players';
 
 export class FakeMediaPlayer implements MediaPlayer {
   status: PlaybackStatus = { kind: 'loading' };
-  currentTime: Seconds = seconds(0);
+  currentTime: Seconds = 0;
   mountedSource: TrackSource | undefined;
   isDestroyed = false;
 
   private readonly statusListeners = new ListenerSet<PlaybackStatus>();
   private readonly timeListeners = new ListenerSet<Seconds>();
 
-  constructor(private readonly duration: Seconds = seconds(180)) {}
+  constructor(private readonly duration: Seconds = 180) {}
 
   async mount(container: HTMLElement, source: TrackSource): Promise<void> {
     this.mountedSource = source;
@@ -67,7 +66,7 @@ export class FakeMediaPlayer implements MediaPlayer {
 
   /** Moves the playhead, as if the track had played (or been seeked) to `time`. */
   advanceTo(time: number): void {
-    this.currentTime = seconds(time);
+    this.currentTime = time;
     this.timeListeners.notify(this.currentTime);
   }
 

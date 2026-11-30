@@ -1,20 +1,19 @@
 import type { Component } from 'svelte';
-import { PlaybackTestPage } from '@/features/playback-test';
 import { CatalogPage } from '@/features/step-catalog';
-import { TrackLibraryPage } from '@/features/track-library';
-import { TrackPage } from '@/features/track-page';
+import { PlaybackTestPage, TrackListPage, TrackPage } from '@/features/tracks';
+import { catalogPath, playbackTestPath, trackListPath } from '@/shared/paths';
 
 export interface AppRoute {
   pattern: string;
-  // Each page receives the route's parameters as props (e.g. "/track/:trackId" -> { trackId }).
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- pages have different prop types
-  page: Component<any>;
+  /** The view shown for this URL; this is what makes it a page. Route parameters become props. */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- views have different prop types
+  view: Component<any>;
 }
 
-/** All pages of the app. Paths are written after the "#" in the URL, e.g. "#/catalog". */
+/** The app's pages. Paths come after the "#" in the URL; see shared/paths.ts. */
 export const routes: readonly AppRoute[] = [
-  { pattern: '/', page: TrackLibraryPage },
-  { pattern: '/track/:trackId', page: TrackPage },
-  { pattern: '/catalog', page: CatalogPage },
-  { pattern: '/dev/playback', page: PlaybackTestPage }, // temporary manual test page
+  { pattern: trackListPath, view: TrackListPage },
+  { pattern: '/track/:trackId', view: TrackPage },
+  { pattern: catalogPath, view: CatalogPage },
+  { pattern: playbackTestPath, view: PlaybackTestPage }, // temporary manual test page
 ];

@@ -1,6 +1,6 @@
 import { screen } from '@testing-library/svelte';
 import { describe, expect, it } from 'vitest';
-import { loadBuiltInData } from '@/infrastructure/built-in';
+import { loadBuiltInData } from '@/app/createDependencies';
 import { createTestDependencies, renderWithDependencies } from '../renderWithDependencies';
 import TrackCount from './TrackCount.svelte';
 

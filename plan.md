@@ -63,8 +63,15 @@ No SvelteKit: a plain Vite and Svelte SPA keeps the setup minimal and fully stat
 
 ## 3. Domain model
 
-The app has three small domain areas (bounded contexts). Each one is plain TypeScript with no
-Svelte imports, so it is easy to read and test.
+The domain holds the business rules for the app's concepts, and nothing else: plain TypeScript,
+no Svelte, no storage. There are two domains:
+
+- **media:** what can be played (tracks, track sources, time in a track).
+- **choreography:** what happens when in a track (choreographies, step placements, song
+  sections) and the vocabulary they're written in (dance steps of the step catalog).
+
+**Each domain owns its own types**, including its ids and time values, and **the domain that
+uses another domain's types owns the translation** between them (section 3.3).
 
 ### 3.0 Glossary (shared vocabulary)
 
@@ -72,41 +79,48 @@ These words mean the same thing in conversation, in the UI, and in the code. New
 them, and a new concept should be added here before it is used in code. The glossary will also be
 copied into the README.
 
-| Term                     | Code name                             | Meaning                                                                                                                                                                                                                                                                                                                                                                               |
-| ------------------------ | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Track**                | `Track`                               | A piece of music (or video with music) that a choreography is made for. It is either built in or added by the user.                                                                                                                                                                                                                                                                   |
-| **Track source**         | `TrackSource`                         | Where a track's media comes from and how to play it: a YouTube video in v1; later a file URL, an uploaded file, or Spotify. (Not called `MediaSource`, to avoid confusion with the browser's built-in `MediaSource` API.)                                                                                                                                                             |
-| **Built-in / user**      | `origin`                              | Whether something ships with the app (static files in `src/built-in/`) or was created by the user and saved in the browser. Built-in tracks are defaults already in every user's track list and behave like added tracks (rename, edit the choreography), except that they can't be deleted. The built-in files never change: the user's changes are saved separately in the browser. |
-| **Default choreography** | `src/built-in/choreographies/`        | The built-in choreography for a built-in track. It is shown unless the user has an override.                                                                                                                                                                                                                                                                                          |
-| **Dance step**           | `DanceStep`                           | An entry in the step catalog: a move with a name, an image and a description. It is not tied to any track.                                                                                                                                                                                                                                                                            |
-| **Step catalog**         | `catalog`                             | The collection of all dance steps, built-in and user-added.                                                                                                                                                                                                                                                                                                                           |
-| **Step image**           | `ImageSource`                         | Where a dance step's image comes from: an image link in v1, an uploaded file later. Internal to the step catalog.                                                                                                                                                                                                                                                                     |
-| **Step placement**       | `StepPlacement`                       | A point in a track where a step starts ("Turn at 0:18"), usually with a dance step chosen. The same dance step can be placed many times.                                                                                                                                                                                                                                              |
-| **Unnamed step**         | `StepPlacement` without `danceStepId` | A step placement with no dance step chosen: just a marked point in the track. Its time is shown as its title.                                                                                                                                                                                                                                                                         |
-| **Song section**         | `SongSection`                         | A named part of the song's structure with a start and end time: Intro, Verse 1, Chorus… It describes the music, not the dance.                                                                                                                                                                                                                                                        |
-| **Choreography**         | `Choreography`                        | Everything planned for one track: its step placements and its song sections. There is one per track.                                                                                                                                                                                                                                                                                  |
-| **Override**             | (stored by `ChoreographyRepository`)  | The user's edited copy of a built-in track's choreography. "Reset to default" deletes it.                                                                                                                                                                                                                                                                                             |
-| **Active step**          | `activeStepAt(time)`                  | The most recently started step placement: the last one at or before the current time. Steps have no duration, so this does not mean the step is still being danced.                                                                                                                                                                                                                   |
-| **Next step**            | `nextStepAfter(time)`                 | The upcoming step placement, shown with a countdown.                                                                                                                                                                                                                                                                                                                                  |
-| **Step reel**            | `StepReel`                            | The scrolling sequence of step cards on the track page. It follows playback and is used to browse and jump.                                                                                                                                                                                                                                                                           |
-| **Step card**            | `StepCard`                            | One step placement shown in the step reel: the dance step's image, name and time. It is styled as past, active or upcoming.                                                                                                                                                                                                                                                           |
-| **Playhead**             | `currentTime`                         | The current playback position in the track.                                                                                                                                                                                                                                                                                                                                           |
-| **Track page**           | `features/track-page`                 | The main screen for one track: it plays the track, shows the active and next step, and allows editing steps and song sections.                                                                                                                                                                                                                                                        |
-| **App layout**           | `AppLayout`                           | The frame around every page: the app header, main navigation, and the area the current page renders into. Each page arranges its own content inside it.                                                                                                                                                                                                                               |
-| **Media player**         | `MediaPlayer`                         | The interface for playing, pausing and seeking any track source. Each kind of track source has its own implementation (adapter).                                                                                                                                                                                                                                                      |
-| **Playback**             | `Playback`                            | The playback of one track as reactive state for the UI: status, playhead (`currentTime`), duration, and play/pause/seek. Works the same for every kind of track source.                                                                                                                                                                                                               |
-| **Player registry**      | `PlayerRegistry`                      | The supported kinds of track source: recognises pasted links and creates the right media player for a track source.                                                                                                                                                                                                                                                                   |
-| **Seconds**              | `Seconds`                             | The only unit of time in the domain. Every time value is stored in seconds.                                                                                                                                                                                                                                                                                                           |
-| **Beat grid** (later)    | `BeatGrid`                            | A track's optional BPM, first-beat offset and beats per bar. Used only to snap and label times while editing.                                                                                                                                                                                                                                                                         |
+| Term                     | Code name                              | Meaning                                                                                                                                                                                                                                                                                                                                                                                            |
+| ------------------------ | -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Track**                | `Track`                                | A piece of music (or video with music) that a choreography is made for. It is either built in or added by the user.                                                                                                                                                                                                                                                                                |
+| **Track source**         | `TrackSource`                          | Where a track's media comes from and how to play it: a YouTube video in v1; later a file URL, an uploaded file, or Spotify. (Not called `MediaSource`, to avoid confusion with the browser's built-in `MediaSource` API.)                                                                                                                                                                          |
+| **Built-in / user**      | `origin`                               | Whether something ships with the app (static files in a feature's `data/built-in/`) or was created by the user and saved in the browser. Built-in tracks are defaults already in every user's track list and behave like added tracks (rename, edit the choreography), except that they can't be deleted. The built-in files never change: the user's changes are saved separately in the browser. |
+| **Default choreography** | `features/choreography/data/built-in/` | The built-in choreography for a built-in track. It is shown unless the user has an override.                                                                                                                                                                                                                                                                                                       |
+| **Dance step**           | `DanceStep`                            | An entry in the step catalog: a move with a name, an image and a description. It is not tied to any track.                                                                                                                                                                                                                                                                                         |
+| **Step catalog**         | `features/step-catalog`                | The collection of all dance steps, built-in and user-added. Its concepts (`DanceStep`, `ImageSource`) are part of the choreography domain.                                                                                                                                                                                                                                                         |
+| **Step image**           | `ImageSource`                          | Where a dance step's image comes from: an image link in v1, an uploaded file later.                                                                                                                                                                                                                                                                                                                |
+| **Step placement**       | `StepPlacement`                        | A point in a track where a step starts ("Turn at 0:18"), usually with a dance step chosen. The same dance step can be placed many times.                                                                                                                                                                                                                                                           |
+| **Unnamed step**         | `StepPlacement` without `danceStepId`  | A step placement with no dance step chosen: just a marked point in the track. Its time is shown as its title.                                                                                                                                                                                                                                                                                      |
+| **Song section**         | `SongSection`                          | A named part of the song's structure with a start and end time: Intro, Verse 1, Chorus… It describes the music, not the dance.                                                                                                                                                                                                                                                                     |
+| **Choreography**         | `Choreography`                         | Everything planned for one track: its step placements and its song sections. There is one per track.                                                                                                                                                                                                                                                                                               |
+| **Override**             | (stored by `ChoreographyRepository`)   | The user's edited copy of a built-in track's choreography. "Reset to default" deletes it.                                                                                                                                                                                                                                                                                                          |
+| **Active step**          | `activeStepAt(time)`                   | The most recently started step placement: the last one at or before the current time. Steps have no duration, so this does not mean the step is still being danced.                                                                                                                                                                                                                                |
+| **Next step**            | `nextStepAfter(time)`                  | The upcoming step placement, shown with a countdown.                                                                                                                                                                                                                                                                                                                                               |
+| **Step reel**            | `StepReel`                             | The scrolling sequence of step cards on the track page. It follows playback and is used to browse and jump.                                                                                                                                                                                                                                                                                        |
+| **Step card**            | `StepCard`                             | One step placement shown in the step reel: the dance step's image, name and time. It is styled as past, active or upcoming.                                                                                                                                                                                                                                                                        |
+| **Playhead**             | `currentTime`                          | The current playback position in the track.                                                                                                                                                                                                                                                                                                                                                        |
+| **Track page**           | `TrackPage`                            | The main screen for one track (the page at `#/track/<trackId>`): it plays the track, shows the step reel, and allows editing steps and song sections.                                                                                                                                                                                                                                              |
+| **App layout**           | `AppLayout`                            | The frame around every page: the app header, main navigation, and the area the current page renders into. Each page arranges its own content inside it.                                                                                                                                                                                                                                            |
+| **Media player**         | `MediaPlayer`                          | The interface for playing, pausing and seeking any track source. Each kind of track source has its own implementation (adapter).                                                                                                                                                                                                                                                                   |
+| **Playback**             | `Playback`                             | The playback of one track as reactive state for the UI: status, playhead (`currentTime`), duration, and play/pause/seek. Works the same for every kind of track source.                                                                                                                                                                                                                            |
+| **Player registry**      | `PlayerRegistry`                       | The supported kinds of track source: recognises pasted links and creates the right media player for a track source.                                                                                                                                                                                                                                                                                |
+| **Seconds / step time**  | `Seconds`, `StepTime`                  | Time in seconds from the start of a track: `Seconds` in the media domain, `StepTime` in the choreography domain, converted by translations.                                                                                                                                                                                                                                                        |
+| **Beat grid** (later)    | `BeatGrid`                             | A track's optional BPM, first-beat offset and beats per bar. Used only to snap and label times while editing.                                                                                                                                                                                                                                                                                      |
+| **Domain**               | `domain/<name>/`                       | The business rules for a set of concepts, in plain TypeScript (no Svelte, no storage). There are two: media and choreography. Each owns its own types.                                                                                                                                                                                                                                             |
+| **Translation**          | `domain/<name>/from<Other>.ts`         | Functions in a domain that convert another domain's types to its own and back, e.g. `stepTimeFromMedia`.                                                                                                                                                                                                                                                                                           |
+| **Feature**              | `features/<name>/`                     | A system of what the app can do, e.g. tracks (the track list, adding, renaming, deleting and playing tracks). It is made of use cases and the views, state and data access they need.                                                                                                                                                                                                              |
+| **Use case**             | `features/<feature>/<use-case>/`       | One thing the user can do inside a feature, e.g. add a track. Each has its own folder with its logic, views and state.                                                                                                                                                                                                                                                                             |
+| **View**                 | any `.svelte` file                     | A Svelte component. Names like `XxxPage`, `XxxCard` or `XxxList` describe what it was built for, not what it must be: any view can be reused elsewhere.                                                                                                                                                                                                                                            |
+| **Page**                 | the route table in `app/routes.ts`     | A view the router shows for a URL. Only the route table makes a view a page.                                                                                                                                                                                                                                                                                                                       |
 
-### 3.1 Media: what can be played
+### 3.1 Media: what can be played (`domain/media/`)
 
 ```ts
-// A discriminated union. Adding a source means adding a new variant and a new adapter.
+type TrackId = string;
+/** Seconds from the start of a track. The unit of time for playback. */
+type Seconds = number;
+
+/** A discriminated union: a new kind of source is a new variant (plus a player adapter). */
 type TrackSource = { kind: 'youtube'; videoId: string };
-// later: | { kind: 'audio-url'; url: string }
-// later: | { kind: 'local-file'; fileId: string }   // stored in IndexedDB
-// later: | { kind: 'spotify'; trackUri: string }
 
 interface Track {
   id: TrackId;
@@ -116,46 +130,43 @@ interface Track {
 }
 ```
 
-### 3.2 Step catalog: which steps exist
+### 3.2 Choreography: what happens when in a track (`domain/choreography/`)
 
 ```ts
-// Internal to the step catalog: used only for dance step images. If other parts of the app
-// need images later (e.g. track cover art), they get their own type.
-type ImageSource = { kind: 'url'; url: string };
-// later: | { kind: 'uploaded'; blobId: string }
+type TrackId = string;         // choreography's own name for "the track this is for"
+type PlacementId = string;
+type SongSectionId = string;
+type DanceStepId = string;
+/** Seconds from the start of the track. */
+type StepTime = number;
 
+/** An entry in the step catalog. */
 interface DanceStep {
   id: DanceStepId;
   name: string;
   description: string;
-  image: ImageSource;
+  image: ImageSource;          // { kind: 'url'; url: string }
   origin: 'built-in' | 'user';
 }
-```
-
-### 3.3 Choreography: what happens when in a track
-
-```ts
-type Seconds = number;   // the single unit of time in the domain (a branded type in code)
 
 interface StepPlacement {
   id: PlacementId;
-  danceStepId?: DanceStepId;  // optional: left empty for an unnamed step (a marker to fill in later)
-  at: Seconds;
-  note?: string;          // e.g. "start on left foot"
+  at: StepTime;
+  danceStepId?: DanceStepId;   // empty for an unnamed step (a marker to fill in later)
+  note?: string;               // e.g. "start on left foot"
 }
 
 interface SongSection {
   id: SongSectionId;
-  name: string;           // "Intro", "Verse 1", "Chorus"…
-  start: Seconds;
-  end: Seconds;
+  name: string;                // "Intro", "Verse 1", "Chorus"…
+  start: StepTime;
+  end: StepTime;
 }
 
 // The aggregate root: one per track.
 class Choreography {
   readonly trackId: TrackId;
-  // Invariants: steps are sorted by time, song sections are sorted and don't overlap,
+  // Rules: steps are sorted by time, song sections are sorted, named and don't overlap,
   // and all times are >= 0.
   addStep({ at, danceStepId?, note? }): Choreography
   updateStep(placementId, { at?, danceStepId?, note? }): Choreography  // danceStepId: undefined → unnamed
@@ -176,8 +187,9 @@ Design decisions:
 - **A step placement doesn't need a dance step.** A user can mark a point in the track without
   choosing a step (an _unnamed step_) and fill it in later, or leave it as a plain marker. It is
   still a step placement, so jumping, moving, editing and the reel all work the same way.
-- **Time is always stored in seconds.** The beat grid added later is only an editing aid (for
-  snapping and count labels) and does not change how steps are stored.
+- **Time is always stored in seconds** (`Seconds` in media, `StepTime` in choreography). The
+  beat grid added later is only an editing aid (for snapping and count labels) and does not
+  change how steps are stored.
 - **Immutable updates.** Each method returns a new `Choreography`. This makes Svelte's reactivity
   predictable and keeps undo easy to add later.
 - **Overrides are saved as a whole copy.** When a user edits a built-in track, the full edited
@@ -185,112 +197,154 @@ Design decisions:
   the built-in default". "Reset to default" deletes the user copy. This is far simpler than
   merging diffs, and the data is small.
 
+### 3.3 Translations between domains
+
+A domain never uses another domain's types directly in its rules. Where two domains meet, the
+domain that depends on the other has a translation file that converts between the two:
+
+```ts
+// domain/choreography/fromMedia.ts
+import type { Seconds, TrackId as MediaTrackId } from '@/domain/media';
+
+export const stepTimeFromMedia = (time: Seconds): StepTime => time;
+export const stepTimeToMedia = (time: StepTime): Seconds => time;
+export const trackIdFromMedia = (trackId: MediaTrackId): TrackId => trackId;
+```
+
+- **Choreography translates, media doesn't know choreography exists.** The translations live in
+  `fromMedia.ts` inside `domain/choreography/`.
+- **Translations are used wherever values cross the boundary**, e.g. when the step reel compares
+  the playhead (`Seconds`) with step times (`StepTime`).
+- **While both sides use the same underlying type**, a translation is one line and nothing
+  conflicts. **If one side changes** (say `StepTime` becomes a string), every crossing without a
+  translation stops compiling, and the fix is in the translation file.
+- **Ids are plain type aliases owned by their domain** (`type TrackId = string`), not branded
+  types: the names keep the code readable, and the translations keep the boundary explicit.
+- A lint rule allows a domain to import another domain **only in its translation files**.
+
 ---
 
 ## 4. Architecture
 
 ### 4.1 Principles
 
-- **Vertical slices.** Code is grouped by _feature_ (what the user does), not by technical layer.
-  A slice holds its components, its state and its use cases together.
-- **Framework-free domain.** Domain rules live in `domain/` modules with no Svelte imports.
-- **Ports and adapters only where variation is real.** `MediaPlayer`, the repositories and
-  their storage backends, and `ImageSource` rendering each sit behind an interface, because each
-  will get more implementations. Everything else stays concrete and simple.
-- **Readability over purity.** No layering for the sake of layering. A small slice may be just a
-  component and a store.
-- **Each slice exposes a public `index.ts`.** Other slices import only from it, never from a
-  slice's internal files. ESLint (`eslint-plugin-boundaries` or `no-restricted-imports`) enforces
-  this.
+- **Architecture at the root, what the app does inside.** The top-level folders are architectural
+  layers (`app`, `domain`, `features`, `infrastructure`, `shared`). Inside them, code is grouped by
+  what the app does (domains, features, use cases), so the root never turns into a list of
+  everything the app can do.
+- **Vertical slices inside features.** A feature is split into use cases. Each use case folder
+  holds everything for that one thing the user does: its logic, views, state and tests.
+- **Framework-free domain.** Business rules live in `domain/` with no Svelte and no storage.
+- **Infrastructure knows nothing about features.** It holds generic technical pieces (storage,
+  media players) that any feature can use.
+- **Ports and adapters only where variation is real.** `MediaPlayer` and the storage backends sit
+  behind interfaces, because each will get more implementations. Everything else stays concrete.
+- **Readability over purity.** No layering for the sake of layering.
 - **Every directory explains itself in a `README.md`.** See section 4.5.
 
 ### 4.2 Folder structure
 
 ```
 src/
-  main.ts
-  app/                          # startup wiring, routing, app layout, global styles
-    App.svelte
-    routes.ts
-    dependencies.ts             # createDependencies(): repositories, storage, player registry (manual DI)
-    router/                     # hash router: matchRoute() and the current hash path
-    layout/AppLayout.svelte     # the app layout: header, main navigation, page content area
-    styles/                     # design tokens (colours, spacing, breakpoints) and global CSS
+  main.ts                         starts the app
+  app/                            startup and everything that ties the app together
+    App.svelte                      provides dependencies, renders the current page in the app layout
+    routes.ts                       the route table: URL patterns → views (this is what makes pages)
+    createDependencies.ts           the composition root: repositories, storage, player registry,
+                                    and featureContexts() (each feature's dependencies)
+    router/                         hash router: matchRoute() and the current hash path
+    layout/AppLayout.svelte         the app layout: header, main navigation, page content area
+    styles/                         design tokens and global CSS
 
-  domain/                       # pure TypeScript domain model, shared by all slices
-    media/                      # TrackSource, Track
-    catalog/                    # DanceStep, ImageSource
-    choreography/               # Choreography, StepPlacement, SongSection (tests in __test__/)
-    shared/                     # Seconds, ids, formatTime()
+  domain/                         business rules only (section 3)
+    media/                          Track, TrackId, TrackSource, Seconds
+    choreography/                   Choreography, StepPlacement, SongSection, DanceStep, ImageSource,
+                                    and fromMedia.ts (translations from media)
 
-  features/
-    track-library/              # the user's track list (built-in tracks included); add, rename, delete
-      TrackLibraryPage.svelte
-      AddTrackForm.svelte
-      trackLibrary.svelte.ts    # state and use cases
-      index.ts
-    playback/                   # MediaPlayer interface, player registry, YouTube adapter
-      MediaPlayer.ts            # the MediaPlayer and TrackSourceAdapter interfaces
-      PlayerRegistry.ts         # the adapters: parse links, create the right player
-      Playback.svelte.ts        # reactive playback state: status, current time, duration
-      PlayerHost.svelte         # shows a Playback's player on the page
-      youtube/
-        parseYouTubeLink.ts
-        youTubeIframeApi.ts     # types for YouTube's API and the script loader
-        YouTubePlayer.ts
-        youTubeAdapter.ts
-      index.ts
-    track-page/                 # THE main screen: plays one track, shows its steps and song sections, edits inline
-      TrackPage.svelte
-      StepReel.svelte           # scrolling sequence of step cards that follows playback
-      StepCard.svelte           # one step placement: image, name, time; past / active / upcoming
-      TrackProgressBar.svelte   # seek bar with a tick for each step placement
-      StepEditorSheet.svelte    # add or edit one step (dialog on desktop, bottom sheet on mobile)
-      trackPage.svelte.ts       # loads the track and choreography, connects them to playback
-      index.ts
-    song-sections/              # the song section strip, kept apart from steps
-      SongSectionStrip.svelte
-      SongSectionEditorSheet.svelte
-      index.ts
-    step-catalog/               # browse and search steps; add, edit or delete user steps
-      CatalogPage.svelte
-      StepPicker.svelte         # reused by the step editor to choose a step
-      DanceStepForm.svelte
-      StepImage.svelte          # renders any ImageSource
+  features/                       what the app can do
+    tracks/                         the user's track list, adding, renaming, deleting and playing tracks
+      track-list/                     TrackListPage, TrackCard, the TrackList state
+      add-track/                      AddTrackForm, addTrack
+      rename-track/                   in-card rename view, renameTrack
+      delete-track/                   delete confirmation, deleteTrack (also deletes its choreography)
+      play-track/                     Playback state, PlayerHost view
+      track-page/                     TrackPage: play-track + choreography's step reel and editing
+      data/                           TrackRepository, built-in/tracks.json
+      dependencies.ts                 what this feature needs (TracksDependencies, useTracksDependencies)
+      index.ts                        public API
+    choreography/                   following and editing what happens when in a track
+      step-reel/                      StepReel, StepCard (phase 4)
+      add-step/, edit-step/, …        (phase 5)
+      song-sections/                  (phase 6)
+      data/                           ChoreographyRepository, built-in/ default choreographies
+      index.ts                        (dependencies.ts added once its views need dependencies)
+    step-catalog/                   browsing and managing dance steps (phase 7)
+      catalog/                        CatalogPage
+      data/                           DanceStepRepository, built-in/dance-steps.json
+      dependencies.ts
       index.ts
 
-  infrastructure/
-    storage/                    # storage backends; more can be added side by side
-      KeyValueStore.ts          # interface for small JSON records
-      LocalStorageKeyValueStore.ts  # v1 backend
-      InMemoryKeyValueStore.ts  # for tests, and the fallback when localStorage is blocked
-      createBrowserKeyValueStore.ts # picks localStorage, or in-memory when it's unavailable
-      schemaMigrations.ts       # schema version + migrations, run at startup on any backend
-      # later: IndexedDbBlobStore.ts  # for uploaded audio and images
-    built-in/
-      builtInData.ts            # loads and checks the files in src/built-in/
-    repositories/
-      TrackRepository.ts        # the track list: built-in tracks (+ saved new titles) + added tracks
-      DanceStepRepository.ts    # built-in steps + user steps (from a KeyValueStore)
-      ChoreographyRepository.ts # built-in defaults + user overrides (from a KeyValueStore)
+  infrastructure/                 generic technical pieces; no feature knowledge
+    storage/                        KeyValueStore, localStorage and in-memory backends, migrations
+    media-players/                  MediaPlayer, TrackSourceAdapter, PlayerRegistry, youtube/
 
-  shared/ui/                    # generic, domain-free UI pieces
-    ActionMenu.svelte           # the ⋯ dropdown
-    Sheet.svelte                # dialog on desktop, bottom sheet on mobile
-    Button.svelte, TimeInput.svelte, ...
+  shared/                         generic helpers used anywhere
+    ui/                             ActionMenu, Button, TextField, Sheet, …
+    paths.ts                        page paths, e.g. trackPagePath(trackId), and linkTo(path)
+    formatTime.ts
+    dataChecks.ts                   helpers for checking unknown data (used by each feature's data/)
+    defineDependencies.ts           how a feature declares the dependencies it needs
 
-  built-in/                     # static files for everything that ships with the app ("built-in" in the glossary)
-    tracks.json                 # read-only; imported at build time so TypeScript checks them
-    dance-steps.json
-    choreographies/<trackId>.json   # the default choreography for each built-in track
+  test-support/                   test helpers: fakes, renderWithDependencies, test setup
 
 public/
-  built-in/
-    step-images/                # images for the built-in dance steps
+  built-in/step-images/           images for the built-in dance steps
 ```
 
-Adding a new feature normally means adding a new folder under `features/` and, if needed, a new
-domain type. Existing slices rarely need to change.
+### 4.2.1 Inside a feature
+
+A feature is a folder of **use cases**, plus what they share:
+
+- **A use case folder** (`add-track/`) holds everything for one thing the user can do: the use
+  case function (`addTrack.ts`), its views (`AddTrackForm.svelte`), any state it needs, and its
+  tests in `__test__/`. Use cases are named verb–noun.
+- **Some folders are about what the user sees rather than one action** (`track-list/`,
+  `step-reel/`): the views and state several use cases appear in. They are named after what they
+  show. `TrackCard` lives in `track-list/` and shows the rename and delete use cases' views.
+- **`data/`** holds the feature's repository (`TrackRepository.ts`), its data checking
+  (`parseTrack.ts`), and its built-in data files with their loader (`built-in/`,
+  `loadBuiltInTracks.ts`).
+- **`dependencies.ts`** declares what the feature needs from the outside (repositories, the
+  player registry): an interface plus `defineDependencies()` from `shared/`. Views read them with
+  `tracksDependencies.use()`; the composition root in `app/` provides them (`featureContexts()`).
+- **`index.ts`** is the feature's public API: views the route table or other features use, use
+  cases, and data access other features need.
+- **Small features may start flat** (all files in the feature folder) and move to use case folders
+  once they have more than a handful of files.
+
+### 4.2.2 Views and pages
+
+- **Every Svelte file is a view.** A feature can have any number of views of any kind.
+- **A page is defined by the router:** `app/routes.ts` maps each URL pattern to a view from a
+  feature's `index.ts`. Naming a view `XxxPage` only says it was built to be a page. It can be
+  reused elsewhere, e.g. as a section of another page, without renaming.
+- Page paths are built with helpers in `shared/paths.ts`, so links never spell out URLs by hand.
+
+### 4.2.3 Import rules (enforced by ESLint)
+
+1. **Imports point down:** `app` → `features` → `infrastructure` → `domain`; any layer may use
+   `shared`, and `shared` uses nothing app-specific.
+2. **Inside a feature,** use cases may use each other, `data/` and `dependencies.ts` with relative
+   imports.
+3. **Between features,** only through the other feature's `index.ts`, and never in a cycle. For
+   example `tracks` uses choreography's step reel (on the track page) and repository (to delete a
+   track's choreography); `choreography` never imports `tracks` and gets the playhead through props.
+   (The "no cycles" part is checked in review; the other rules are checked by ESLint.)
+4. **Between domains,** only in translation files (section 3.3).
+5. **Infrastructure** may use `domain` and `shared`, never `features`.
+
+Adding something new usually means adding a use case folder to an existing feature, or a new
+feature folder; existing code rarely changes.
 
 ### 4.3 The media player abstraction
 
@@ -335,6 +389,9 @@ type TrackLookupResult =
 - `Playback` wraps a `MediaPlayer` as reactive state for the UI (`status`, `currentTime`,
   `duration`, `isPlaying`, plus `play`/`pause`/`togglePlay`/`seekTo`). `PlayerHost.svelte` shows its
   player on the page.
+- **Where it lives:** `MediaPlayer`, `TrackSourceAdapter`, `PlayerRegistry` and the YouTube adapter
+  are in `infrastructure/media-players/` (generic: they play any `TrackSource`). `Playback` and
+  `PlayerHost` are in `features/tracks/play-track/`.
 - `FakeMediaPlayer` (in `src/test-support/`) implements `MediaPlayer` for tests: it plays nothing
   and the test controls time and events.
 
@@ -347,17 +404,18 @@ They are added alongside localStorage, not as a replacement for it.
 
 How it fits together:
 
-- **Features depend on repositories, never on a storage technology.** For example,
-  `ChoreographyRepository` has methods like `get(trackId)`, `save(choreography)` and
-  `resetToDefault(trackId)`. The UI and the domain don't know where the data lives.
+- **Each feature owns the repository for its data,** in its `data/` folder
+  (`features/tracks/data/TrackRepository.ts`). Use cases depend on repositories, never on a
+  storage technology; the UI and the domain don't know where the data lives. Another feature
+  that needs the data uses the repository through the owning feature's `index.ts`.
 - **Repositories depend on small storage interfaces**, one per _kind_ of storage need:
   - `KeyValueStore`: small JSON records (tracks, steps, choreographies). Implemented in v1 by
     `LocalStorageKeyValueStore`, plus an in-memory version for tests.
   - Later, `BlobStore`: large binary files (uploaded audio, step images). Implemented by an
     IndexedDB backend when file uploads are built. localStorage is a poor fit for these because
     of its ~5 MB limit and because it only stores strings.
-- **`app/dependencies.ts` decides which backend each repository uses.** Changing or adding a
-  backend for one kind of data is a change there, and other features don't notice.
+- **`app/createDependencies.ts` decides which backend each repository uses.** Changing or adding a
+  backend for one kind of data is a change there, and features don't notice.
 - **Repository and store interfaces are async (`Promise`-based) from the start**, even though
   localStorage is synchronous. That way an asynchronous backend like IndexedDB can be added later
   without changing any callers.
@@ -372,16 +430,16 @@ localStorage details for v1:
   `KeyValueStore` interface, so the same migrations run on every backend.
 - Stored data is checked when it is read (it may be old, hand-edited or corrupted). A broken item
   in a list is skipped and logged rather than losing the whole list.
-- Repositories combine **built-in data** (read-only JSON files from `src/built-in/`) with **user
-  data** from their storage backend.
+- Repositories combine **built-in data** (read-only JSON files in their feature's
+  `data/built-in/`) with **user data** from their storage backend.
 - If localStorage is full or unavailable, show a friendly message and keep working in memory.
 
 ### 4.5 A README in every directory
 
 Every directory under `src/` (except `__test__/` folders) has a `README.md` that explains what
 the directory is for and how it fits with the rest of the app. The most important ones are the
-feature slices: someone opening `src/features/track-page/` should understand what the feature
-does, what it depends on, and what uses it, without reading the code first.
+features and use cases: someone opening `src/features/tracks/` should understand what the
+feature does, what it depends on, and what uses it, without reading the code first.
 
 - **Written by LLMs, read by people.** Coding agents (such as Claude Code) create a directory's
   README when they create the directory, and update it in the same change whenever the
@@ -392,27 +450,29 @@ does, what it depends on, and what uses it, without reading the code first.
 - **Checked by a test.** An architecture test fails when a directory under `src/` has no
   `README.md`.
 
-A feature slice README uses these sections:
+A feature README uses these sections:
 
 ```markdown
 # Feature name
 
 What the feature is for, in one or two sentences, in the glossary's words.
 
-## What the user can do
+## Use cases
+
+Each use case folder with one line on what the user can do with it, and the folders for what
+the user sees (e.g. track-list/).
 
 ## How it fits
 
-Depends on: (domain modules, infrastructure, other slices)
-Used by: (routes, other slices)
+Depends on: (domain modules, infrastructure, other features)
+Used by: (routes, other features)
 
 ## Public API
 
 What `index.ts` exports, and what each export is for.
-
-## Main files
 ```
 
+A use case README says what the user can do, which views and state it has, and what it uses.
 Other directories need only a short description of their purpose, their main files, and how
 they are used.
 
@@ -652,10 +712,29 @@ Each phase ends with working, tested software.
   deleted.
 - The shared `ActionMenu` ("⋯" menu) in `src/shared/ui/`, first needed here.
 
+### Restructure (between phases 3 and 4) — done
+
+Move the existing code to the architecture in section 4.2 before the track page is built. Behaviour
+stays the same; tests move with their code and must all pass.
+
+- Domains: `domain/media/` (was `media/`), `domain/choreography/` (absorbs `catalog/`), with
+  domain-owned id and time types (no branded types), `fromMedia.ts` translations, and
+  `domain/shared/` removed (`formatTime` to `shared/`, `Origin` next to the types that use it).
+- Features: `features/tracks/` with `track-list/`, `add-track/`, `rename-track/`, `delete-track/`,
+  `play-track/`, `track-page/` (placeholder) and `data/`; `features/choreography/data/`;
+  `features/step-catalog/` with `catalog/` (placeholder) and `data/`; the temporary playback test
+  page inside `features/tracks/`.
+- Infrastructure: only `storage/` and `media-players/`; repositories and built-in data move into
+  their features' `data/`.
+- App: `createDependencies.ts`; each feature's `dependencies.ts`; `NotFoundPage` stays in `app/`.
+- Shared: `paths.ts`, `formatTime.ts`, `ui/Button.svelte`, `ui/TextField.svelte`, and a
+  `.visually-hidden` utility in the global CSS, replacing the duplicated styles.
+- ESLint rules for section 4.2.3, and READMEs, `CLAUDE.md` and the project README updated.
+
 ### Phase 4: Track page (playback view)
 
 - Load the track and its choreography.
-- Remove the temporary playback test page (`src/features/playback-test/`, its route and nav link).
+- Remove the temporary playback test page (its folder, route and nav link).
 - The step reel: step cards with images, the active card highlighted with its description, the
   next card with a countdown, following playback, free scrolling with "Back to
   current step", and song section dividers.
@@ -732,22 +811,20 @@ after the file they test. Integration tests use the `.integration.test.ts` suffi
 ```
 src/domain/choreography/
   Choreography.ts
-  SongSection.ts
   __test__/
     Choreography.test.ts
-    SongSection.test.ts
 
-src/features/track-page/
-  TrackPage.svelte
-  StepReel.svelte
+src/features/tracks/add-track/
+  addTrack.ts
+  AddTrackForm.svelte
   __test__/
-    StepReel.test.ts                    # unit/component test
-    TrackPage.integration.test.ts       # integration test for the whole slice
+    addTrack.test.ts                     # unit test of the use case
+    AddTrackForm.integration.test.ts     # the view with real dependencies
 ```
 
-This keeps tests inside their vertical slice (they move and get deleted together with the code)
-while keeping the source folders uncluttered. End-to-end tests live in the top-level `e2e/`
-folder, because they test the whole app rather than one slice.
+This keeps tests inside their use case (they move and get deleted together with the code) while
+keeping the source folders uncluttered. End-to-end tests live in the top-level `e2e/`
+folder, because they test the whole app rather than one feature.
 
 Commands:
 
@@ -768,10 +845,10 @@ Commands:
 Integration tests connect the app's **real** pieces (domain, use cases, repositories, state and
 components) and replace only what is outside the app: YouTube and the browser's real storage.
 
-**How dependencies are swapped (no module mocking):** `app/dependencies.ts` has a
-`createDependencies()` function that builds the repositories, chooses a storage backend for each,
-and creates the player registry. The app passes the result to pages through Svelte's context. A
-test builds its own set instead:
+**How dependencies are swapped (no module mocking):** `app/createDependencies.ts` builds the
+repositories, chooses a storage backend for each, and creates the player registry. The app
+provides each feature's dependencies through Svelte's context. A test builds its own set
+instead:
 
 ```ts
 const dependencies = createDependencies({
@@ -787,8 +864,8 @@ YouTube.
 
 Three kinds of integration test:
 
-1. **Feature (slice) tests:** the main kind. Render a feature's page with real dependencies
-   and act like a user. For example:
+1. **Feature tests:** the main kind. Render a feature's views with real dependencies and act
+   like a user. For example:
    - add a step through the ⋯ menu, check it is saved in the store, render the page again, and
      check the card is still in the reel
    - advance the fake player's time and check the active card and countdown change
@@ -823,8 +900,11 @@ include it. One optional smoke test runs against real YouTube, outside the norma
   when it would be ambiguous on its own (e.g. `SongSection` rather than `Section`), but don't add
   prefixes that only repeat the folder name.
 - Keep functions and components small. Split a component when it does more than one thing.
-- Keep domain logic out of Svelte components. Components call use-case functions or state
-  methods from their slice.
+- Keep domain logic out of Svelte components. Views call use case functions or state methods
+  from their feature.
+- Follow the structure in section 4.2: architecture at the root; inside `features/`, one folder per
+  feature and one folder per use case; every Svelte file is a view, and only the route table makes
+  a view a page.
 - Avoid `any`. Use discriminated unions for anything that has variants.
 - Put unit and component tests in a `__test__/` folder next to the code they test
   (`choreography/__test__/Choreography.test.ts`). See section 7.

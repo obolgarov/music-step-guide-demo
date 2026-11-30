@@ -1,21 +1,21 @@
 # features
 
-One folder per feature slice. A slice holds everything for one thing the user does: its page,
-components, state and use cases.
+What the app can do. Each feature is a system made of use cases (PLAN.md, section 4.2.1).
 
-| Slice                            | What it is for                                                     |
-| -------------------------------- | ------------------------------------------------------------------ |
-| [track-library/](track-library/) | Browse built-in and user tracks; add your own YouTube link         |
-| [track-page/](track-page/)       | The main screen for one track: play it, follow and edit its steps  |
-| [step-catalog/](step-catalog/)   | Browse the dance steps; add and edit your own                      |
-| [playback/](playback/)           | Play a track and follow its playhead, for any kind of track source |
-| [playback-test/](playback-test/) | Temporary manual test page for playback (`#/dev/playback`)         |
+| Feature                        | What it is for                                                             |
+| ------------------------------ | -------------------------------------------------------------------------- |
+| [tracks/](tracks/)             | The user's track list: add, rename, delete and play tracks; the track page |
+| [choreography/](choreography/) | What happens when in a track: saving and loading choreographies            |
+| [step-catalog/](step-catalog/) | The dance steps: loading and saving them; the catalog page                 |
 
-Rules:
+Inside a feature:
 
-- Other code imports a slice only through its `index.ts` (enforced by ESLint). Inside a slice,
-  use relative imports.
-- A slice gets repositories and other dependencies with `useDependencies()` from
-  [app/dependencies.ts](../app/dependencies.ts), never by creating them itself.
-- Each slice's README follows the feature template (purpose, what the user can do, how it fits,
-  public API, main files).
+- one folder per **use case**, named verb–noun (`add-track/`), with its logic, views, state and
+  tests; folders named after **what the user sees** (`track-list/`) hold views and state several
+  use cases share;
+- `data/`: the feature's repository, its data checking and its built-in data;
+- `dependencies.ts`: what the feature needs from the outside, provided by the app;
+- `index.ts`: the feature's public API.
+
+Other code uses a feature only through its `index.ts`, never in a cycle (`tracks` uses
+`choreography` and `step-catalog`; they don't use `tracks`).

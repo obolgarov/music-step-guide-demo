@@ -1,6 +1,6 @@
 import { mount } from 'svelte';
 import App from './app/App.svelte';
-import { createDependencies } from './app/dependencies';
+import { createDependencies } from './app/createDependencies';
 import './app/styles/global.css';
 
 const appRoot = document.getElementById('app');

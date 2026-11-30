@@ -1,23 +1,24 @@
 <!-- The frame around every page: app header with navigation, and the page content below. -->
 <script lang="ts">
   import type { Snippet } from 'svelte';
+  import { catalogPath, linkTo, playbackTestPath, trackListPath } from '@/shared/paths';
 
   let { currentPath, children }: { currentPath: string; children: Snippet } = $props();
 
   const navigationLinks = [
-    { path: '/', label: 'Tracks' },
-    { path: '/catalog', label: 'Step catalog' },
-    { path: '/dev/playback', label: 'Playback test' }, // temporary
+    { path: trackListPath, label: 'Tracks' },
+    { path: catalogPath, label: 'Step catalog' },
+    { path: playbackTestPath, label: 'Playback test' }, // temporary
   ];
 </script>
 
 <div class="app-layout">
   <header class="app-header">
-    <a class="app-name" href="#/">Music Step Guide</a>
+    <a class="app-name" href={linkTo(trackListPath)}>Music Step Guide</a>
     <nav aria-label="Main">
       {#each navigationLinks as link (link.path)}
         <a
-          href={`#${link.path}`}
+          href={linkTo(link.path)}
           aria-current={currentPath === link.path ? 'page' : undefined}
           class="navigation-link"
         >

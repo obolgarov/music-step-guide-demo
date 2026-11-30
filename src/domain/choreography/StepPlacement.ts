@@ -1,7 +1,9 @@
-import type { DanceStepId } from '../catalog';
-import type { Brand, Seconds } from '../shared';
+import type { DanceStepId } from './DanceStep';
 
-export type PlacementId = Brand<string, 'PlacementId'>;
+export type PlacementId = string;
+
+/** Seconds from the start of the track. */
+export type StepTime = number;
 
 /**
  * A point in a track where a step starts ("Turn at 0:18").
@@ -10,7 +12,7 @@ export type PlacementId = Brand<string, 'PlacementId'>;
  */
 export interface StepPlacement {
   readonly id: PlacementId;
-  readonly at: Seconds;
+  readonly at: StepTime;
   readonly danceStepId?: DanceStepId;
   readonly note?: string;
 }
