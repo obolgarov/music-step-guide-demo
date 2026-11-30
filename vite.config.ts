@@ -15,7 +15,25 @@ export default defineConfig({
   },
   test: {
     environment: 'jsdom',
-    include: ['src/**/*.test.ts'],
     setupFiles: ['./src/test-setup.ts'],
+    restoreMocks: true,
+    // Two groups, run together by `pnpm test` or separately (plan.md, section 7).
+    projects: [
+      {
+        extends: true,
+        test: {
+          name: 'unit',
+          include: ['src/**/*.test.ts'],
+          exclude: ['src/**/*.integration.test.ts'],
+        },
+      },
+      {
+        extends: true,
+        test: {
+          name: 'integration',
+          include: ['src/**/*.integration.test.ts'],
+        },
+      },
+    ],
   },
 });

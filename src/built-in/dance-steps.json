@@ -1,0 +1,83 @@
+[
+  {
+    "id": "step-touch",
+    "name": "Step Touch",
+    "description": "Step to the side with one foot, then touch the other foot beside it without putting weight on it. Repeat to the other side.",
+    "image": {
+      "kind": "url",
+      "url": "built-in/step-images/step-touch.svg"
+    }
+  },
+  {
+    "id": "grapevine",
+    "name": "Grapevine",
+    "description": "Step to the side, cross the other foot behind, step to the side again, then touch beside. Travels sideways over four counts.",
+    "image": {
+      "kind": "url",
+      "url": "built-in/step-images/grapevine.svg"
+    }
+  },
+  {
+    "id": "box-step",
+    "name": "Box Step",
+    "description": "Step forward, step to the side, step back, and step to the side again so your feet trace a square on the floor.",
+    "image": {
+      "kind": "url",
+      "url": "built-in/step-images/box-step.svg"
+    }
+  },
+  {
+    "id": "rock-step",
+    "name": "Rock Step",
+    "description": "Rock your weight forward onto one foot, then rock back onto the other foot, which stays in place.",
+    "image": {
+      "kind": "url",
+      "url": "built-in/step-images/rock-step.svg"
+    }
+  },
+  {
+    "id": "kick-ball-change",
+    "name": "Kick Ball Change",
+    "description": "Kick one foot forward, step onto the ball of that foot beside the other, then change your weight back to the other foot. Counted \"1 & 2\".",
+    "image": {
+      "kind": "url",
+      "url": "built-in/step-images/kick-ball-change.svg"
+    }
+  },
+  {
+    "id": "pivot-turn",
+    "name": "Pivot Turn",
+    "description": "Step forward, then turn half a turn on the balls of both feet, ending with your weight on the other foot.",
+    "image": {
+      "kind": "url",
+      "url": "built-in/step-images/pivot-turn.svg"
+    }
+  },
+  {
+    "id": "jazz-box",
+    "name": "Jazz Box",
+    "description": "Cross one foot over the other, step back, step to the side, then step forward. Your feet draw a box.",
+    "image": {
+      "kind": "url",
+      "url": "built-in/step-images/jazz-box.svg"
+    }
+  },
+  {
+    "id": "heel-dig",
+    "name": "Heel Dig",
+    "description": "Touch your heel forward on the floor without putting weight on it, then bring the foot back beside the other.",
+    "image": {
+      "kind": "url",
+      "url": "built-in/step-images/heel-dig.svg"
+    }
+  },
+  {
+    "id": "triple-step",
+    "name": "Triple Step",
+    "description": "Three quick steps in two beats: step, close, step. Counted \"1 & 2\".",
+    "image": {
+      "kind": "url",
+      "url": "built-in/step-images/triple-step.svg"
+    }
+  }
+]

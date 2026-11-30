@@ -89,6 +89,7 @@ copied into the README.
 | **Step card**            | `StepCard`                            | One step placement shown in the step reel: the dance step's image, name and time. It is styled as past, active or upcoming.                                                                                               |
 | **Playhead**             | `currentTime`                         | The current playback position in the track.                                                                                                                                                                               |
 | **Track page**           | `features/track-page`                 | The main screen for one track: it plays the track, shows the active and next step, and allows editing steps and song sections.                                                                                            |
+| **App layout**           | `AppLayout`                           | The frame around every page: the app header, main navigation, and the area the current page renders into. Each page arranges its own content inside it.                                                                   |
 | **Media player**         | `MediaPlayer`                         | The interface for playing, pausing and seeking any track source. Each kind of track source has its own implementation (adapter).                                                                                          |
 | **Seconds**              | `Seconds`                             | The only unit of time in the domain. Every time value is stored in seconds.                                                                                                                                               |
 | **Beat grid** (later)    | `BeatGrid`                            | A track's optional BPM, first-beat offset and beats per bar. Used only to snap and label times while editing.                                                                                                             |
@@ -151,11 +152,10 @@ class Choreography {
   readonly trackId: TrackId;
   // Invariants: steps are sorted by time, song sections are sorted and don't overlap,
   // and all times are >= 0.
-  addStep(at, danceStepId?): Choreography
-  moveStep(placementId, at): Choreography
-  changeStep(placementId, danceStepId | undefined): Choreography
+  addStep({ at, danceStepId?, note? }): Choreography
+  updateStep(placementId, { at?, danceStepId?, note? }): Choreography  // danceStepId: undefined → unnamed
   removeStep(placementId): Choreography
-  addSongSection(name, start, end): Choreography
+  addSongSection({ name, start, end }): Choreography
   updateSongSection(songSectionId, changes): Choreography
   removeSongSection(songSectionId): Choreography
   activeStepAt(time): StepPlacement | undefined      // the last step with at <= time
@@ -197,16 +197,19 @@ Design decisions:
 - **Each slice exposes a public `index.ts`.** Other slices import only from it, never from a
   slice's internal files. ESLint (`eslint-plugin-boundaries` or `no-restricted-imports`) enforces
   this.
+- **Every directory explains itself in a `README.md`.** See section 4.5.
 
 ### 4.2 Folder structure
 
 ```
 src/
   main.ts
-  app/                          # app shell: routing, layout, wiring dependencies together
+  app/                          # startup wiring, routing, app layout, global styles
     App.svelte
     routes.ts
-    dependencies.ts             # creates repositories and the player registry (simple manual DI)
+    dependencies.ts             # createDependencies(): repositories, storage, player registry (manual DI)
+    router/                     # hash router: matchRoute() and the current hash path
+    layout/AppLayout.svelte     # the app layout: header, main navigation, page content area
     styles/                     # design tokens (colours, spacing, breakpoints) and global CSS
 
   domain/                       # pure TypeScript domain model, shared by all slices
@@ -252,9 +255,13 @@ src/
   infrastructure/
     storage/                    # storage backends; more can be added side by side
       KeyValueStore.ts          # interface for small JSON records
-      localStorage/             # v1 backend: LocalStorageKeyValueStore, versioning and migrations
-      memory/                   # in-memory backend for tests
-      # later: indexedDb/       # e.g. an IndexedDB BlobStore for uploaded audio and images
+      LocalStorageKeyValueStore.ts  # v1 backend
+      InMemoryKeyValueStore.ts  # for tests, and the fallback when localStorage is blocked
+      createBrowserKeyValueStore.ts # picks localStorage, or in-memory when it's unavailable
+      schemaMigrations.ts       # schema version + migrations, run at startup on any backend
+      # later: IndexedDbBlobStore.ts  # for uploaded audio and images
+    built-in/
+      builtInData.ts            # loads and checks the files in src/built-in/
     repositories/
       TrackRepository.ts        # built-in tracks + user tracks (from a KeyValueStore)
       DanceStepRepository.ts    # built-in steps + user steps (from a KeyValueStore)
@@ -336,13 +343,56 @@ How it fits together:
 
 localStorage details for v1:
 
-- One key per kind of data, with a version number:
-  `msg.v1.userTracks`, `msg.v1.userDanceSteps`, `msg.v1.choreography.<trackId>`.
-- The localStorage backend reads the stored schema version and runs migrations, so the data
-  format can change safely between releases. Each backend handles its own versioning.
+- One key per kind of data, all with the prefix `music-step-guide.`:
+  `userTracks`, `userDanceSteps`, `choreography.<trackId>`, and `schemaVersion`.
+- At startup, `migrateToCurrentSchema` reads the stored `schemaVersion` and runs any pending
+  migrations, so the data format can change safely between releases. Migrations work through the
+  `KeyValueStore` interface, so the same migrations run on every backend.
+- Stored data is checked when it is read (it may be old, hand-edited or corrupted). A broken item
+  in a list is skipped and logged rather than losing the whole list.
 - Repositories combine **built-in data** (read-only JSON files from `src/built-in/`) with **user
   data** from their storage backend.
 - If localStorage is full or unavailable, show a friendly message and keep working in memory.
+
+### 4.5 A README in every directory
+
+Every directory under `src/` (except `__test__/` folders) has a `README.md` that explains what
+the directory is for and how it fits with the rest of the app. The most important ones are the
+feature slices: someone opening `src/features/track-page/` should understand what the feature
+does, what it depends on, and what uses it, without reading the code first.
+
+- **Written by LLMs, read by people.** Coding agents (such as Claude Code) create a directory's
+  README when they create the directory, and update it in the same change whenever the
+  directory's purpose, contents or connections change. People read them to understand the code
+  and its context wherever they are. The instruction for agents lives in `CLAUDE.md`.
+- **Short and factual.** A README describes what is there now, not plans or history. It names
+  the main files and links to related directories and the glossary, instead of repeating code.
+- **Checked by a test.** An architecture test fails when a directory under `src/` has no
+  `README.md`.
+
+A feature slice README uses these sections:
+
+```markdown
+# Feature name
+
+What the feature is for, in one or two sentences, in the glossary's words.
+
+## What the user can do
+
+## How it fits
+
+Depends on: (domain modules, infrastructure, other slices)
+Used by: (routes, other slices)
+
+## Public API
+
+What `index.ts` exports, and what each export is for.
+
+## Main files
+```
+
+Other directories need only a short description of their purpose, their main files, and how
+they are used.
 
 ---
 
@@ -549,7 +599,13 @@ Each phase ends with working, tested software.
 - Domain types, `Choreography` with its invariants, and the time helpers, all with full unit
   tests.
 - The async `KeyValueStore` interface, the localStorage backend (with versioning and migrations),
-  the in-memory backend, and the three repositories, with tests.
+  the in-memory backend, and the three repositories, with tests. Storage contract tests run
+  against both backends (section 7.3).
+- `createDependencies()` in `app/dependencies.ts`, passed to pages through Svelte context, plus a
+  `renderWithDependencies()` test helper.
+- Split Vitest into unit and integration projects (`pnpm test:unit`, `pnpm test:integration`).
+- A `README.md` in every directory under `src/`, a `CLAUDE.md` instructing agents to keep them up
+  to date, and an architecture test that checks every directory has one (section 4.5).
 - Built-in data in `src/built-in/`: 2–3 tracks, 8–12 dance steps with images, and a default
   choreography for each track.
 
@@ -558,7 +614,8 @@ Each phase ends with working, tested software.
 - The `MediaPlayer` interface, the player registry, the YouTube adapter and the link parser
   (supports `youtube.com/watch`, `youtu.be`, `shorts` and `embed` URLs).
 - `PlayerHost.svelte` and `playbackState` (play/pause/seek/current time, with polling).
-- `FakeMediaPlayer` for tests.
+- `FakeMediaPlayer` (with controllable time) and a fake player registry for tests.
+- Adapter integration tests for the YouTube adapter against a stub of the YouTube IFrame API.
 
 ### Phase 3: Track library
 
@@ -572,6 +629,8 @@ Each phase ends with working, tested software.
   next card with a countdown, following playback, free scrolling with "Back to
   current step", and song section dividers.
 - Tap a card to jump. The progress bar shows a tick for each step.
+- The first feature integration test: render the track page with real dependencies and a fake
+  player, advance time, and check the reel follows.
 
 ### Phase 5: Inline step editing
 
@@ -625,8 +684,19 @@ Each phase ends with working, tested software.
 
 ## 7. Testing strategy
 
-**Where tests live:** unit and component tests go in a `__test__/` folder next to the source
-files they test, named after the file they test:
+There are three levels of tests. Most tests are unit tests, there are fewer integration tests, and
+only a handful of end-to-end tests.
+
+| Level           | What it checks                                                                            | Tool                              | Speed            |
+| --------------- | ----------------------------------------------------------------------------------------- | --------------------------------- | ---------------- |
+| **Unit**        | One piece in isolation: a domain rule, a pure function, a single component                | Vitest (+ Testing Library, jsdom) | Milliseconds     |
+| **Integration** | Several real pieces of the app working together; only things outside the app are replaced | Vitest (+ Testing Library, jsdom) | Fast, no browser |
+| **End to end**  | The whole built app in a real browser, flows across several pages                         | Playwright (desktop and mobile)   | Seconds          |
+
+### 7.1 Where tests live
+
+Unit and integration tests go in a `__test__/` folder next to the source files they test, named
+after the file they test. Integration tests use the `.integration.test.ts` suffix:
 
 ```
 src/domain/choreography/
@@ -635,19 +705,81 @@ src/domain/choreography/
   __test__/
     Choreography.test.ts
     SongSection.test.ts
+
+src/features/track-page/
+  TrackPage.svelte
+  StepReel.svelte
+  __test__/
+    StepReel.test.ts                    # unit/component test
+    TrackPage.integration.test.ts       # integration test for the whole slice
 ```
 
 This keeps tests inside their vertical slice (they move and get deleted together with the code)
 while keeping the source folders uncluttered. End-to-end tests live in the top-level `e2e/`
-folder, because they test the whole app rather than one file.
+folder, because they test the whole app rather than one slice.
+
+Commands:
+
+- `pnpm test`: all unit and integration tests
+- `pnpm test:unit` / `pnpm test:integration`: just one group (two Vitest projects, selected by the
+  `.integration.test.ts` suffix)
+- `pnpm test:e2e`: end-to-end tests
+
+### 7.2 Unit tests
 
 - **Domain** (most tests): `Choreography` invariants, finding the active and next step, song
-  section overlap rules, link parsing, storage migrations.
-- **Components:** the step reel's active and next card update as a fake player's time advances; ⋯ menus open the
-  right editor; the editors validate their input.
-- **End to end** (Playwright, desktop and mobile): add a YouTube link, then place steps, then
-  reload and check they persisted; override a built-in track and reset it; add a song section and jump
-  to it. Uses `FakeMediaPlayer`, with one optional smoke test against real YouTube.
+  section overlap rules, unnamed steps, link parsing, storage migrations.
+- **Components:** a single component with simple props, e.g. a step card renders a named and an
+  unnamed step correctly; ⋯ menus offer the right actions; editors validate their input.
+
+### 7.3 Integration tests
+
+Integration tests connect the app's **real** pieces (domain, use cases, repositories, state and
+components) and replace only what is outside the app: YouTube and the browser's real storage.
+
+**How dependencies are swapped (no module mocking):** `app/dependencies.ts` has a
+`createDependencies()` function that builds the repositories, chooses a storage backend for each,
+and creates the player registry. The app passes the result to pages through Svelte's context. A
+test builds its own set instead:
+
+```ts
+const dependencies = createDependencies({
+  keyValueStore: new InMemoryKeyValueStore(),
+  playerRegistry: createFakePlayerRegistry(), // returns FakeMediaPlayer instances
+});
+renderWithDependencies(TrackPage, { trackId: 'demo-track' }, dependencies);
+```
+
+`FakeMediaPlayer` implements `MediaPlayer` and lets a test control time
+(`fakePlayer.advanceTo(12.5)`), so playback-driven behaviour is tested without waiting or loading
+YouTube.
+
+Three kinds of integration test:
+
+1. **Feature (slice) tests:** the main kind. Render a feature's page with real dependencies
+   and act like a user. For example:
+   - add a step through the ⋯ menu, check it is saved in the store, render the page again, and
+     check the card is still in the reel
+   - advance the fake player's time and check the active card and countdown change
+   - edit a built-in track, then "Reset to default" brings back the default choreography
+2. **Storage contract tests:** one shared test suite that every storage backend must pass: write,
+   read, overwrite, delete, missing keys, and migrating data from an older version. It runs against
+   the in-memory and localStorage backends now. When IndexedDB is added, the `BlobStore` gets its
+   own contract suite, run against the IndexedDB backend with `fake-indexeddb`.
+3. **Media player adapter tests:** check that each adapter correctly translates the `MediaPlayer`
+   interface into its player's API, e.g. the YouTube adapter against a stub of the YouTube IFrame
+   API. Later adapters (file URL, Spotify) get the same kind of test.
+
+### 7.4 End-to-end tests
+
+Playwright runs the production build at desktop and phone sizes, for flows that span several
+pages: add a YouTube link in the library, open the track, place steps, reload and check they
+persisted; override a built-in track and reset it; add a song section and jump to it; check the
+page never scrolls sideways.
+
+To keep these reliable, the end-to-end build uses `FakeMediaPlayer` instead of YouTube (chosen
+with a test-only build flag in `createDependencies`). One optional smoke test runs against real
+YouTube, outside the normal CI run.
 
 ---
 
@@ -665,6 +797,8 @@ folder, because they test the whole app rather than one file.
 - Put unit and component tests in a `__test__/` folder next to the code they test
   (`choreography/__test__/Choreography.test.ts`). See section 7.
 - Write comments that explain _why_, not _what_.
+- Every directory has a `README.md`, written and kept up to date by the LLM that changes the
+  directory (section 4.5).
 - Record significant decisions as short notes in `docs/decisions/` (e.g. "time is always
   seconds", "overrides are saved as a whole copy").
 

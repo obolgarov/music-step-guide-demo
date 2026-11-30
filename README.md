@@ -18,16 +18,18 @@ pnpm exec playwright install chromium   # once, for end-to-end tests
 pnpm dev                                # http://localhost:5173
 ```
 
-| Command         | What it does                                            |
-| --------------- | ------------------------------------------------------- |
-| `pnpm dev`      | Start the development server                            |
-| `pnpm build`    | Build the static site into `dist/`                      |
-| `pnpm preview`  | Serve the production build locally                      |
-| `pnpm check`    | Type-check TypeScript and Svelte files                  |
-| `pnpm lint`     | ESLint (including architecture rules) and Prettier      |
-| `pnpm format`   | Format all files with Prettier                          |
-| `pnpm test`     | Unit and component tests (Vitest)                       |
-| `pnpm test:e2e` | End-to-end tests (Playwright, desktop and mobile sizes) |
+| Command                 | What it does                                            |
+| ----------------------- | ------------------------------------------------------- |
+| `pnpm dev`              | Start the development server                            |
+| `pnpm build`            | Build the static site into `dist/`                      |
+| `pnpm preview`          | Serve the production build locally                      |
+| `pnpm check`            | Type-check TypeScript and Svelte files                  |
+| `pnpm lint`             | ESLint (including architecture rules) and Prettier      |
+| `pnpm format`           | Format all files with Prettier                          |
+| `pnpm test`             | Unit and integration tests (Vitest)                     |
+| `pnpm test:unit`        | Unit tests only                                         |
+| `pnpm test:integration` | Integration tests only                                  |
+| `pnpm test:e2e`         | End-to-end tests (Playwright, desktop and mobile sizes) |
 
 ## Deploying
 
@@ -46,13 +48,19 @@ Code is organised in **vertical slices**: grouped by what the user does, not by 
 
 ```
 src/
-  app/              app shell, routing, global styles and design tokens
+  app/              startup wiring (dependencies), routing, app layout, global styles and design tokens
   features/         one folder per feature slice, e.g. track-page/, step-catalog/
-  domain/           framework-free TypeScript domain model (from phase 1)
-  infrastructure/   storage backends and repositories (from phase 1)
+  domain/           framework-free TypeScript domain model
+  infrastructure/   storage backends, repositories, loading of built-in data
+  built-in/         static data files for built-in tracks, steps and choreographies
+  test-support/     helpers shared by tests
   shared/ui/        generic, domain-free UI components (when first needed)
-  built-in/         static data files for built-in tracks, steps and choreographies (from phase 1)
 ```
+
+**Every directory under `src/` has a `README.md`** explaining its purpose and how it fits with
+the rest of the app. Start with [src/README.md](src/README.md). These READMEs are written and
+kept up to date by coding agents (see [CLAUDE.md](CLAUDE.md)), and a test fails if one is
+missing.
 
 Rules (enforced by ESLint where possible):
 
@@ -71,6 +79,7 @@ Rules (enforced by ESLint where possible):
 4. Put domain rules in `src/domain/`. Put unit and component tests in a `__test__/` folder next to
    the files they test (e.g. `src/app/router/__test__/matchRoute.test.ts`).
 5. Add new domain terms to the glossary.
+6. Write the slice's `README.md` using the feature template (plan.md, section 4.5).
 
 ### Styling
 

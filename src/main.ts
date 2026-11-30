@@ -1,8 +1,10 @@
 import { mount } from 'svelte';
 import App from './app/App.svelte';
+import { createDependencies } from './app/dependencies';
 import './app/styles/global.css';
 
 const appRoot = document.getElementById('app');
 if (!appRoot) throw new Error('Missing #app element in index.html');
 
-mount(App, { target: appRoot });
+const dependencies = await createDependencies();
+mount(App, { target: appRoot, props: { dependencies } });

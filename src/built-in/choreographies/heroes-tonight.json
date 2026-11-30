@@ -1,0 +1,81 @@
+{
+  "trackId": "heroes-tonight",
+  "songSections": [
+    {
+      "id": "heroes-tonight-section-1",
+      "name": "Intro",
+      "start": 0,
+      "end": 20
+    },
+    {
+      "id": "heroes-tonight-section-2",
+      "name": "Verse 1",
+      "start": 20,
+      "end": 45
+    },
+    {
+      "id": "heroes-tonight-section-3",
+      "name": "Chorus",
+      "start": 45,
+      "end": 75
+    }
+  ],
+  "steps": [
+    {
+      "id": "heroes-tonight-step-1",
+      "at": 2.0,
+      "note": "Wait for the beat"
+    },
+    {
+      "id": "heroes-tonight-step-2",
+      "at": 8.0,
+      "danceStepId": "heel-dig"
+    },
+    {
+      "id": "heroes-tonight-step-3",
+      "at": 12.0,
+      "danceStepId": "heel-dig",
+      "note": "Other foot"
+    },
+    {
+      "id": "heroes-tonight-step-4",
+      "at": 20.0,
+      "danceStepId": "grapevine"
+    },
+    {
+      "id": "heroes-tonight-step-5",
+      "at": 26.0,
+      "danceStepId": "box-step"
+    },
+    {
+      "id": "heroes-tonight-step-6",
+      "at": 34.0,
+      "danceStepId": "rock-step"
+    },
+    {
+      "id": "heroes-tonight-step-7",
+      "at": 40.0,
+      "danceStepId": "jazz-box"
+    },
+    {
+      "id": "heroes-tonight-step-8",
+      "at": 45.0,
+      "danceStepId": "kick-ball-change"
+    },
+    {
+      "id": "heroes-tonight-step-9",
+      "at": 51.0,
+      "danceStepId": "pivot-turn"
+    },
+    {
+      "id": "heroes-tonight-step-10",
+      "at": 57.0,
+      "danceStepId": "triple-step"
+    },
+    {
+      "id": "heroes-tonight-step-11",
+      "at": 66.0,
+      "danceStepId": "step-touch"
+    }
+  ]
+}

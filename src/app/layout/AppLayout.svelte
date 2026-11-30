@@ -10,7 +10,7 @@
   ];
 </script>
 
-<div class="app-shell">
+<div class="app-layout">
   <header class="app-header">
     <a class="app-name" href="#/">Music Step Guide</a>
     <nav aria-label="Main">
@@ -32,7 +32,7 @@
 </div>
 
 <style>
-  .app-shell {
+  .app-layout {
     display: flex;
     flex-direction: column;
     min-height: 100%;
