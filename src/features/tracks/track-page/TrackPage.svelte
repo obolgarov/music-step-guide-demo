@@ -21,7 +21,7 @@
   {#if data.kind === 'found'}
     <TrackWithSteps
       track={data.track}
-      choreography={data.choreography}
+      trackChoreography={data.trackChoreography}
       danceSteps={data.danceSteps}
     />
   {:else}

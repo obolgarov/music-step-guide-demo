@@ -44,7 +44,9 @@
     align-items: center;
     justify-content: space-between;
     gap: var(--space-4);
-    padding: var(--space-2) var(--space-4);
+    box-sizing: border-box;
+    height: var(--app-header-height);
+    padding: 0 var(--space-4);
     background: var(--color-surface);
     border-bottom: 1px solid var(--color-border);
   }

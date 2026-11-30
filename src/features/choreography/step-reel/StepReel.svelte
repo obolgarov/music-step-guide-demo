@@ -2,12 +2,28 @@
   The step reel: every step placement as a card, in time order, with song section dividers.
   While following, it keeps the active card in view as the playhead moves. Scrolling the reel
   yourself stops following (so you can browse), and "Back to current step" starts it again.
-  Pressing a card asks to jump to that step.
+  Pressing a card asks to jump to that step. When editing actions are given, the header offers
+  "Add step at <playhead>" and each card's "⋯" menu offers the step's actions.
 -->
+
+<script module lang="ts">
+  import type { StepPlacement } from '@/domain/choreography';
+
+  /** The editing actions the reel offers; StepsPanel provides them. */
+  export interface StepReelActions {
+    addStepAtPlayhead: () => void;
+    editStep: (step: StepPlacement) => void;
+    moveStepToPlayhead: (step: StepPlacement) => void;
+    addStepAfter: (step: StepPlacement) => void;
+    deleteStep: (step: StepPlacement) => void;
+  }
+</script>
+
 <script lang="ts">
   import { untrack } from 'svelte';
   import type { Choreography, DanceStep, StepTime } from '@/domain/choreography';
   import { formatTime } from '@/shared/formatTime';
+  import type { ActionMenuItem } from '@/shared/ui';
   import StepCard from './StepCard.svelte';
   import { secondsUntil, stepReelItems } from './stepReelItems';
 
@@ -16,12 +32,15 @@
     danceSteps,
     playhead,
     onJump,
+    actions,
   }: {
     choreography: Choreography;
     danceSteps: readonly DanceStep[];
     /** The current playback position, in choreography time. */
     playhead: StepTime;
     onJump: (time: StepTime) => void;
+    /** Leave out for a read-only reel. */
+    actions?: StepReelActions;
   } = $props();
 
   const danceStepsById = $derived(
@@ -100,13 +119,35 @@
     isFollowing = true;
     onJump(time);
   }
+
+  function menuItemsFor(step: StepPlacement): ActionMenuItem[] | undefined {
+    if (!actions) return undefined;
+    const editing = actions;
+    return [
+      { label: 'Jump here', onSelect: () => jumpTo(step.at) },
+      { label: 'Edit this step', onSelect: () => editing.editStep(step) },
+      { label: 'Move to current time', onSelect: () => editing.moveStepToPlayhead(step) },
+      { label: 'Add step after', onSelect: () => editing.addStepAfter(step) },
+      { label: 'Delete', onSelect: () => editing.deleteStep(step), isDestructive: true },
+    ];
+  }
 </script>
 
 <section class="step-reel" aria-label="Steps" onwheel={stopFollowing} ontouchmove={stopFollowing}>
-  <h2>Steps</h2>
+  <div class="reel-header">
+    <h2>Steps</h2>
+    {#if actions}
+      <button type="button" class="add-step" onclick={actions.addStepAtPlayhead}>
+        + Add step at {formatTime(playhead)}
+      </button>
+    {/if}
+  </div>
 
   {#if choreography.steps.length === 0}
-    <p class="empty">No steps in this track yet.</p>
+    <p class="empty">
+      No steps in this track yet.{#if actions}
+        Play the track and add a step where it starts.{/if}
+    </p>
   {:else}
     <ol class="reel" bind:this={reelList}>
       {#each items as item (item.kind === 'step' ? item.step.id : `section-${item.songSection.id}`)}
@@ -126,6 +167,7 @@
                 ? secondsUntil(item.step, playhead)
                 : undefined}
               onJump={() => jumpTo(item.step.at)}
+              menuItems={menuItemsFor(item.step)}
             />
           </li>
         {/if}
@@ -150,8 +192,42 @@
     gap: var(--space-3);
   }
 
+  /*
+   * The header (with "+ Add step") stays in view while scrolling: at the top of the reel's own
+   * column, or under whatever the page pins above it (--pinned-height, set by the track page).
+   */
+  .reel-header {
+    position: sticky;
+    top: var(--pinned-height, 0px);
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    padding: var(--space-2) 0;
+    background: var(--color-background);
+  }
+
   h2 {
     font-size: var(--font-size-title);
+  }
+
+  .add-step {
+    min-height: var(--touch-target-size);
+    padding: 0 var(--space-3);
+    border: 1px solid var(--color-accent);
+    border-radius: var(--radius-small);
+    background: transparent;
+    color: var(--color-accent);
+    font: inherit;
+    font-weight: var(--font-weight-bold);
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+  }
+
+  .add-step:hover {
+    background: var(--color-surface-muted);
   }
 
   .empty {

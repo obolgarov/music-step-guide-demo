@@ -39,7 +39,7 @@ describe('StepCard', () => {
   it('shows the description when active', () => {
     renderCard({ cardState: 'active' });
     const card = screen.getByRole('button', { name: 'Turn at 0:12, now' });
-    expect(card).toHaveTextContent('Now');
+    expect(card).not.toHaveTextContent('Now');
     expect(card).toHaveTextContent('Pivot on the right foot.');
     expect(card).toHaveAttribute('aria-current', 'step');
   });

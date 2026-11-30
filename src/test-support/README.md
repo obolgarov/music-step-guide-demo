@@ -12,4 +12,5 @@ Helpers shared by tests. Not part of the app build.
   YouTube links but creates fake players, and lists them so a test can control the one a view
   uses. Its track lookup finds every video (titled "Video <id>") unless the test passes its own
   `lookUpTrack`. `createTestDependencies()` uses it by default, so tests never contact YouTube.
-- `testSetup.ts`: runs before every test file (jest-dom matchers, cleanup between tests).
+- `testSetup.ts`: runs before every test file (jest-dom matchers, cleanup between tests, and a
+  stand-in `ResizeObserver`, which jsdom lacks).

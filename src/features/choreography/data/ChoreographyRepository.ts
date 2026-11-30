@@ -31,6 +31,11 @@ export class ChoreographyRepository {
     await this.store.write(storageKey(choreography.trackId), choreography.toData());
   }
 
+  /** True for built-in tracks, which come with a default choreography to reset to. */
+  hasDefault(trackId: TrackId): boolean {
+    return this.defaults.has(trackId);
+  }
+
   /** True when a built-in track's choreography has been edited by the user. */
   async hasOverride(trackId: TrackId): Promise<boolean> {
     return this.defaults.has(trackId) && (await this.readSaved(trackId)) !== undefined;

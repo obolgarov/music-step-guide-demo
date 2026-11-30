@@ -42,6 +42,8 @@
   --radius-medium: 12px;
   --max-content-width: 1400px;
   --touch-target-size: 44px;
+  /* The app header's height; pages that fill the window (the track page) subtract it. */
+  --app-header-height: 3.75rem;
 }
 
 @media (prefers-color-scheme: dark) {

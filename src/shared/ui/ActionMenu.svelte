@@ -24,13 +24,20 @@
   } = $props();
 
   let isOpen = $state(false);
+  /** Opens above its button when there isn't room below it (e.g. near the bottom of the window). */
+  let opensUpward = $state(false);
   let menuRoot: HTMLElement;
   let toggleButton: HTMLButtonElement;
   let menuList: HTMLUListElement | undefined = $state();
 
   async function open() {
+    opensUpward = false;
     isOpen = true;
     await tick();
+    const menuBottom = menuList?.getBoundingClientRect().bottom ?? 0;
+    const spaceAbove = toggleButton.getBoundingClientRect().top;
+    const menuHeight = menuList?.offsetHeight ?? 0;
+    opensUpward = menuBottom > window.innerHeight && spaceAbove > menuHeight;
     focusItem(0);
   }
 
@@ -87,6 +94,7 @@
   {#if isOpen}
     <ul
       class="menu"
+      class:upward={opensUpward}
       role="menu"
       aria-label={label}
       bind:this={menuList}
@@ -148,6 +156,12 @@
     border-radius: var(--radius-medium);
     background: var(--color-surface);
     box-shadow: 0 8px 24px rgb(0 0 0 / 0.15);
+  }
+
+  .menu.upward {
+    top: auto;
+    bottom: 100%;
+    margin: 0 0 var(--space-1);
   }
 
   [role='menuitem'] {

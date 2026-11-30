@@ -17,7 +17,7 @@ test('opens a track from the track list and shows its steps', async ({ page }) =
     page.getByRole('heading', { level: 1, name: 'Elektronomia – Sky High' }),
   ).toBeVisible();
   const reel = page.getByRole('region', { name: 'Steps' });
-  await expect(reel.getByRole('button', { name: 'Grapevine at 0:09' })).toBeVisible();
+  await expect(reel.getByRole('button', { name: 'Grapevine at 0:09', exact: true })).toBeVisible();
   await expect(reel.getByRole('listitem', { name: 'Song section: Drop' })).toBeVisible();
 });
 

@@ -92,7 +92,9 @@ describe('TrackPage', () => {
 
     await vi.waitFor(() => expect(scrollIntoView).toHaveBeenCalled());
     const scrolledCard = scrollIntoView.mock.contexts.at(-1) as HTMLElement;
-    expect(scrolledCard).toHaveAccessibleName('Grapevine at 0:09, now');
+    expect(
+      within(scrolledCard).getByRole('button', { name: 'Grapevine at 0:09, now' }),
+    ).toBeInTheDocument();
   });
 
   it('stops following when the user scrolls the reel, until "Back to current step"', async () => {
@@ -122,9 +124,7 @@ describe('TrackPage', () => {
 
   it('shows a tick on the seek bar for each step', async () => {
     await renderReadyTrackPage();
-    const stepCount = within(reel())
-      .getAllByRole('button')
-      .filter((button) => button.dataset.stepId).length;
+    const stepCount = reel().querySelectorAll('[data-step-id]').length;
 
     expect(document.querySelectorAll('.seek-bar .marker')).toHaveLength(stepCount);
   });
@@ -138,7 +138,7 @@ describe('TrackPage', () => {
 
     renderWithDependencies(TrackPage, { trackId: track.id }, dependencies);
 
-    expect(await screen.findByText('No steps in this track yet.')).toBeInTheDocument();
+    expect(await screen.findByText(/No steps in this track yet/)).toBeInTheDocument();
   });
 
   it('says when the track does not exist, with a way back', async () => {

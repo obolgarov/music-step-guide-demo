@@ -97,6 +97,8 @@ copied into the README.
 | **Next step**            | `nextStepAfter(time)`                  | The upcoming step placement, shown with a countdown.                                                                                                                                                                                                                                                                                                                                               |
 | **Step reel**            | `StepReel`                             | The scrolling sequence of step cards on the track page. It follows playback and is used to browse and jump.                                                                                                                                                                                                                                                                                        |
 | **Step card**            | `StepCard`                             | One step placement shown in the step reel: the dance step's image, name and time. It is styled as past, active or upcoming.                                                                                                                                                                                                                                                                        |
+| **Step editor**          | `StepEditorSheet`                      | The sheet for adding or editing one step placement: its dance step (or none), start time and note.                                                                                                                                                                                                                                                                                                 |
+| **Steps panel**          | `StepsPanel`                           | What the track page shows for a track's steps: the step reel with its editing actions and the step editor.                                                                                                                                                                                                                                                                                         |
 | **Playhead**             | `currentTime`                          | The current playback position in the track.                                                                                                                                                                                                                                                                                                                                                        |
 | **Track page**           | `TrackPage`                            | The main screen for one track (the page at `#/track/<trackId>`): it plays the track, shows the step reel, and allows editing steps and song sections.                                                                                                                                                                                                                                              |
 | **App layout**           | `AppLayout`                            | The frame around every page: the app header, main navigation, and the area the current page renders into. Each page arranges its own content inside it.                                                                                                                                                                                                                                            |
@@ -273,8 +275,13 @@ src/
       dependencies.ts                 what this feature needs (TracksDependencies)
       index.ts                        public API
     choreography/                   following and editing what happens when in a track
+      steps-panel/                    StepsPanel: the step reel with its editing actions
       step-reel/                      StepReel, StepCard, stepReelItems
-      add-step/, edit-step/, …        (phase 5)
+      step-editor/                    StepEditorSheet, StepPicker
+      add-step/, edit-step/,          the step use cases: addStep, editStep,
+      move-step/, delete-step/          moveStep, deleteStep
+      reset-choreography/             resetChoreography, ResetChoreographyConfirmation
+      track-choreography/             TrackChoreography: the state the above share; saves every change
       song-sections/                  (phase 6)
       data/                           ChoreographyRepository, built-in/ default choreographies
       index.ts                        (dependencies.ts added once its views need dependencies)
@@ -515,7 +522,7 @@ the move you just did: scroll to its card and tap it to jump there.
         │ └──────┘                 │
         └──────────────────────────┘
   ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
-  ┃ ┌────────────┐  Turn       NOW   ⋯  ┃   ← active step: larger, highlighted,
+  ┃ ┌────────────┐  Turn              ⋯  ┃   ← active step: larger, highlighted,
   ┃ │            │  0:12                ┃      shows the description
   ┃ │   image    │  Pivot on the right  ┃
   ┃ │            │  foot, half turn…    ┃
@@ -551,6 +558,8 @@ Card text:
 
 Behaviour:
 
+- **The active card is shown by its highlight alone** (larger, with an accent border); there's no
+  "Now" label. Screen readers hear "now" in the card's name and in a live announcement.
 - **Steps only have a start time.** "Active" means "the most recently started step"; it does not
   mean the step lasts until the next one. There is often a pause before the next step, so the
   reel shows **no progress bar or duration** for the active step, since that would wrongly
@@ -560,6 +569,9 @@ Behaviour:
   so more upcoming steps than past steps are visible; on narrow screens the page scrolls under the
   pinned player, keeping the card in the middle. The scroll is instant when
   `prefers-reduced-motion` is set.
+- **"+ Add step" is always reachable.** The reel's header ("Steps" and "+ Add step at …") stays in
+  view while scrolling: at the top of the reel's column on wide screens, just under the pinned
+  player on narrow screens.
 - **Free scrolling.** As soon as the user scrolls the reel themselves, it stops following, so they
   can browse without it jumping back. A **"Back to current step"** button appears; tapping it, or
   jumping to a card, turns following back on.
@@ -594,7 +606,7 @@ not confuse the song's structure with the dance steps:
 │                                            │   ┌─────┐ 0:04 Basic            │
 │              YouTube video                 │   └─────┘                       │
 │                                            │ ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓ │
-│                                            │ ┃┌───────┐ 0:12 NOW        ⋯ ┃ │
+│                                            │ ┃┌───────┐ 0:12            ⋯ ┃ │
 │                                            │ ┃│ image │ Turn               ┃ │
 ├────────────────────────────────────────────┤ ┃└───────┘ Pivot on the…     ┃ │
 │ ▶  0:42 / 3:15  ▕▔▔▔▔▔▔█▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▏     │ ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛ │
@@ -606,9 +618,11 @@ not confuse the song's structure with the dance steps:
 └────────────────────────────────────────────┴─────────────────────────────────┘
 ```
 
-- The left column holds the media, the playback controls (with a progress bar whose small ticks
-  mark each step) and the song section strip.
-- The right column is the step reel at full height, scrolling on its own.
+- The steps are the important part, so the video stays small. The left column (the narrower one,
+  2 : 3) holds the media, the playback controls (with a seek bar whose small ticks mark each step)
+  and the song section strip.
+- The right column (the wider one) is the step reel at full height, scrolling on its own. The page
+  exactly fills the window under the app header, so only the reel scrolls.
 - The layout uses CSS Grid; very wide screens add space around the layout rather than stretching
   it.
 
@@ -626,7 +640,7 @@ not confuse the song's structure with the dance steps:
 │  ┌────┐ 0:04 Basic      │
 │  └────┘                 │
 │┏━━━━━━━━━━━━━━━━━━━━━━━┓│
-│┃┌──────┐ 0:12 NOW    ⋯ ┃│  ← step reel scrolls underneath
+│┃┌──────┐ 0:12        ⋯ ┃│  ← step reel scrolls underneath
 │┃│ img  │ Turn          ┃│
 │┃└──────┘ Pivot on the… ┃│
 │┗━━━━━━━━━━━━━━━━━━━━━━━┛│
@@ -637,8 +651,8 @@ not confuse the song's structure with the dance steps:
 
 - The video, controls and song section chips stay pinned at the top. The step reel fills the rest
   of the screen and scrolls underneath them.
-- On very short screens (e.g. a phone in landscape) the video shrinks so the active step card
-  stays visible.
+- The video takes at most 20% of the screen's height (narrower and centred, still 16:9), so most
+  of the screen is the step list.
 - Touch targets are at least 44 px. Menus and editors open as bottom sheets.
 
 ### 5.6 Other screens
@@ -744,12 +758,16 @@ stays the same; tests move with their code and must all pass.
 - The first feature integration test: render the track page with real dependencies and a fake
   player, advance time, and check the reel follows.
 
-### Phase 5: Inline step editing
+### Phase 5: Inline step editing — done
 
-- The `Sheet` UI piece (the `ActionMenu` already exists from phase 3).
-- Add step here / at the playhead, edit this step, move to current time, delete.
+- The `Sheet` and `TimeInput` UI pieces (the `ActionMenu` already exists from phase 3; it now
+  opens upward near the bottom of the window).
+- Add step at the playhead / after a step, edit this step, move to current time, delete, jump
+  here.
 - The step editor with a step picker, time nudges and a note.
-- Save overrides automatically, and offer "Reset to default" for built-in tracks.
+- Save overrides automatically, and offer "Reset to default" (with confirmation) for built-in
+  tracks whose steps have been changed. Renaming and deleting the track from the track page's
+  header menu (section 5.1) aren't on the track page yet; they're on the track list.
 
 ### Phase 6: Song sections
 

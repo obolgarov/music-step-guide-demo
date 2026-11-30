@@ -1,12 +1,14 @@
 <!--
   One step placement in the step reel: the dance step's image and name, with its start time in
   small text under the name. An unnamed step shows its time as the title instead, with a quiet
-  placeholder where the image would be. The active card is larger and shows the description;
-  the next card shows a countdown. Pressing a card jumps to its step.
+  placeholder where the image would be. The active card is larger, highlighted, and shows the description;
+  the next card shows a countdown. Pressing a card jumps to its step; its "⋯" menu (when given)
+  holds the editing actions.
 -->
 <script lang="ts">
   import type { DanceStep, StepPlacement } from '@/domain/choreography';
   import { formatTime } from '@/shared/formatTime';
+  import { ActionMenu, type ActionMenuItem } from '@/shared/ui';
   import type { StepCardState } from './stepReelItems';
 
   let {
@@ -15,6 +17,7 @@
     cardState,
     secondsUntilStart,
     onJump,
+    menuItems,
   }: {
     step: StepPlacement;
     /** Missing for an unnamed step. */
@@ -23,6 +26,8 @@
     /** For the next step: whole seconds until it starts. */
     secondsUntilStart?: number;
     onJump: () => void;
+    /** The editing actions for this step, shown in its "⋯" menu. */
+    menuItems?: readonly ActionMenuItem[];
   } = $props();
 
   let hasImageFailed = $state(false);
@@ -37,63 +42,59 @@
       .filter(Boolean)
       .join(' · '),
   );
-  const accessibleName = $derived(
-    `${danceStep?.name ?? 'Unnamed step'} at ${time}${cardState === 'active' ? ', now' : ''}`,
-  );
+  const stepName = $derived(`${danceStep?.name ?? 'Unnamed step'} at ${time}`);
+  const accessibleName = $derived(`${stepName}${cardState === 'active' ? ', now' : ''}`);
 </script>
 
-<button
-  type="button"
-  class="step-card {cardState}"
-  data-step-id={step.id}
-  aria-label={accessibleName}
-  aria-current={cardState === 'active' ? 'step' : undefined}
-  onclick={onJump}
->
-  <span class="image" aria-hidden="true">
-    {#if danceStep && !hasImageFailed}
-      <img
-        src={danceStep.image.url}
-        alt=""
-        loading="lazy"
-        onerror={() => (hasImageFailed = true)}
-      />
-    {:else if danceStep}
-      <span class="image-fallback">{danceStep.name}</span>
-    {:else}
-      <span class="unnamed-placeholder">◇</span>
-    {/if}
-  </span>
-
-  <span class="text">
-    <span class="title-row">
-      <span class="title">{danceStep?.name ?? time}</span>
-      {#if cardState === 'active'}<span class="now">Now</span>{/if}
+<div class="step-card {cardState}" data-step-id={step.id}>
+  <button
+    type="button"
+    class="jump"
+    aria-label={accessibleName}
+    aria-current={cardState === 'active' ? 'step' : undefined}
+    onclick={onJump}
+  >
+    <span class="image" aria-hidden="true">
+      {#if danceStep && !hasImageFailed}
+        <img
+          src={danceStep.image.url}
+          alt=""
+          loading="lazy"
+          onerror={() => (hasImageFailed = true)}
+        />
+      {:else if danceStep}
+        <span class="image-fallback">{danceStep.name}</span>
+      {:else}
+        <span class="unnamed-placeholder">◇</span>
+      {/if}
     </span>
-    {#if timeLine}<span class="time">{timeLine}</span>{/if}
-    {#if cardState === 'active' && danceStep?.description}
-      <span class="description">{danceStep.description}</span>
-    {/if}
-    {#if step.note && (cardState === 'active' || !danceStep)}
-      <span class="note">{step.note}</span>
-    {/if}
-  </span>
-</button>
+
+    <span class="text">
+      <span class="title">{danceStep?.name ?? time}</span>
+      {#if timeLine}<span class="time">{timeLine}</span>{/if}
+      {#if cardState === 'active' && danceStep?.description}
+        <span class="description">{danceStep.description}</span>
+      {/if}
+      {#if step.note && (cardState === 'active' || !danceStep)}
+        <span class="note">{step.note}</span>
+      {/if}
+    </span>
+  </button>
+  {#if menuItems}
+    <div class="menu">
+      <ActionMenu label={`Actions for ${stepName}`} items={menuItems} />
+    </div>
+  {/if}
+</div>
 
 <style>
   .step-card {
     display: flex;
     align-items: flex-start;
-    gap: var(--space-3);
-    width: 100%;
     padding: var(--space-2);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-medium);
     background: var(--color-surface);
-    color: var(--color-text);
-    font: inherit;
-    text-align: left;
-    cursor: pointer;
     transition:
       opacity 0.2s,
       border-color 0.2s;
@@ -101,6 +102,25 @@
 
   .step-card:hover {
     border-color: var(--color-accent);
+  }
+
+  .jump {
+    flex: 1;
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-3);
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--color-text);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .menu {
+    flex: none;
   }
 
   .past {
@@ -166,12 +186,6 @@
     padding-top: var(--space-1);
   }
 
-  .title-row {
-    display: flex;
-    align-items: center;
-    gap: var(--space-2);
-  }
-
   /* The title is the dance step's name, or the time for an unnamed step: same font either way. */
   .title {
     font-weight: var(--font-weight-bold);
@@ -180,15 +194,6 @@
 
   .active .title {
     font-size: var(--font-size-title);
-  }
-
-  .now {
-    padding: 0 var(--space-2);
-    border-radius: var(--radius-small);
-    background: var(--color-accent);
-    color: var(--color-accent-text);
-    font-size: var(--font-size-small);
-    font-weight: var(--font-weight-bold);
   }
 
   .time {

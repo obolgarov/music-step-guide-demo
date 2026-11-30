@@ -50,6 +50,11 @@ describe('ChoreographyRepository', () => {
     expect((await repository.getChoreography(builtInTrackId)).steps).toHaveLength(1);
   });
 
+  it('knows which tracks have a default choreography', () => {
+    expect(repository.hasDefault(builtInTrackId)).toBe(true);
+    expect(repository.hasDefault(userTrackId)).toBe(false);
+  });
+
   it('never reports an override for a user track', async () => {
     await repository.saveChoreography(Choreography.empty(userTrackId));
     expect(await repository.hasOverride(userTrackId)).toBe(false);

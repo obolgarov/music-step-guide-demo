@@ -9,8 +9,9 @@ describe('loadTrackPage', () => {
     expect(data.kind).toBe('found');
     if (data.kind !== 'found') return;
     expect(data.track.title).toBe('Elektronomia – Sky High');
-    expect(data.choreography.trackId).toBe('sky-high');
-    expect(data.choreography.steps.length).toBeGreaterThan(0);
+    expect(data.trackChoreography.choreography.trackId).toBe('sky-high');
+    expect(data.trackChoreography.choreography.steps.length).toBeGreaterThan(0);
+    expect(data.trackChoreography.hasDefault).toBe(true);
     expect(data.danceSteps.map((danceStep) => danceStep.id)).toContain('step-touch');
   });
 
