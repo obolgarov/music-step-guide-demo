@@ -5,6 +5,8 @@ test.beforeEach(async ({ page }) => {
   await page.route('https://www.youtube.com/oembed**', (route) =>
     route.fulfill({ json: { title: 'Elektronomia - Sky High' } }),
   );
+  // Don't load YouTube's player when a track page opens.
+  await page.route('https://www.youtube.com/iframe_api', (route) => route.abort());
 });
 
 test('adds a YouTube link, keeps it after reloading, and opens it', async ({ page }) => {
@@ -22,7 +24,7 @@ test('adds a YouTube link, keeps it after reloading, and opens it', async ({ pag
   await yourTracks.getByRole('link', { name: 'My practice song' }).click();
 
   await expect(page).toHaveURL(/#\/track\/.+/);
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('Track:');
+  await expect(page.getByRole('heading', { level: 1, name: 'My practice song' })).toBeVisible();
 });
 
 test('built-in tracks are already in the track list and open their track page', async ({

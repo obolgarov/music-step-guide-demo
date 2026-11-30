@@ -1,94 +1,44 @@
-<!--
-  Placeholder: the track page is built in phases 4–6.
-  It already has the final responsive layout (PLAN.md, sections 5.4 and 5.5):
-  - narrow screens: player, controls and song sections pinned at the top; the step reel scrolls below
-  - wide screens: player, controls and song sections on the left; the step reel on the right
--->
+<!-- The page for one track (#/track/<trackId>): loads it, then shows TrackWithSteps. -->
 <script lang="ts">
+  import { untrack } from 'svelte';
+  import { linkTo, trackListPath } from '@/shared/paths';
+  import { tracksDependencies } from '../dependencies';
+  import { loadTrackPage } from './loadTrackPage';
+  import TrackWithSteps from './TrackWithSteps.svelte';
+
   let { trackId }: { trackId: string } = $props();
+
+  // App gives every path a fresh page, so the track id never changes for this page.
+  const pageData = loadTrackPage(
+    tracksDependencies.use(),
+    untrack(() => trackId),
+  );
 </script>
 
-<article class="track-page">
-  <header class="track-header">
-    <h1>Track: {trackId}</h1>
-  </header>
-
-  <div class="player-area">
-    <div class="placeholder video-placeholder">Video</div>
-    <div class="placeholder">Playback controls</div>
-    <div class="placeholder">Song sections</div>
-  </div>
-
-  <section class="step-reel-area" aria-label="Steps">
-    <div class="placeholder">Step reel</div>
+{#await pageData}
+  <p class="muted">Loading the track…</p>
+{:then data}
+  {#if data.kind === 'found'}
+    <TrackWithSteps
+      track={data.track}
+      choreography={data.choreography}
+      danceSteps={data.danceSteps}
+    />
+  {:else}
+    <section>
+      <h1>Track not found</h1>
+      <p>It may have been deleted. <a href={linkTo(trackListPath)}>Back to your tracks</a></p>
+    </section>
+  {/if}
+{:catch}
+  <section>
+    <h1>The track couldn't be loaded</h1>
+    <p><a href={linkTo(trackListPath)}>Back to your tracks</a></p>
   </section>
-</article>
+{/await}
 
 <style>
-  .track-page {
-    display: grid;
-    grid-template-areas:
-      'header'
-      'player'
-      'reel';
-    gap: var(--space-4);
-  }
-
-  .track-header {
-    grid-area: header;
-  }
-
-  .player-area {
-    grid-area: player;
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2);
-    /* Narrow screens: keep the player in view while the step reel scrolls underneath. */
-    position: sticky;
-    top: 0;
-    z-index: 1;
-    padding-bottom: var(--space-2);
-    background: var(--color-background);
-  }
-
-  .step-reel-area {
-    grid-area: reel;
-  }
-
-  @media (min-width: 900px) {
-    .track-page {
-      grid-template-columns: minmax(0, 3fr) minmax(320px, 2fr);
-      grid-template-areas:
-        'header header'
-        'player reel';
-      align-items: start;
-    }
-
-    .player-area {
-      padding-bottom: 0;
-    }
-
-    .step-reel-area {
-      /* Wide screens: the step reel scrolls on its own, beside the player. */
-      position: sticky;
-      top: var(--space-4);
-      max-height: calc(100vh - 8rem);
-      overflow-y: auto;
-    }
-  }
-
-  .placeholder {
-    display: grid;
-    place-items: center;
-    min-height: 3rem;
-    padding: var(--space-4);
-    border: 1px dashed var(--color-border);
-    border-radius: var(--radius-medium);
-    background: var(--color-surface);
+  .muted {
     color: var(--color-text-muted);
-  }
-
-  .video-placeholder {
-    aspect-ratio: 16 / 9;
   }
 </style>

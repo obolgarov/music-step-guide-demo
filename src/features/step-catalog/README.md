@@ -13,12 +13,10 @@ come in phase 7.
 
 - Depends on: [domain/choreography](../../domain/choreography/) (`DanceStep`) and
   [infrastructure/storage](../../infrastructure/storage/).
-- Used by: the route table (`#/catalog`), the composition root, and [tracks](../tracks/) (dance
-  step names on the temporary test page).
+- Used by: the route table (`#/catalog`), the composition root, and [tracks](../tracks/) (the
+  track page shows each step's dance step).
 
 ## Public API
 
 - `CatalogPage`: the view the route table uses as the `#/catalog` page.
 - `DanceStepRepository`, `NewUserDanceStep`, `loadBuiltInDanceSteps`: data access.
-- `stepCatalogDependencies`, `StepCatalogDependencies`: what this feature needs
-  (`danceStepRepository`).

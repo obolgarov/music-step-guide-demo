@@ -75,10 +75,19 @@ describe('YouTubePlayer (against a stub of the YouTube IFrame API)', () => {
     const { player, stub } = await mountReadyPlayer();
 
     player.play();
-    player.pause();
+    stub.changeState(YouTubePlayerState.playing);
     player.seekTo(12.5);
+    player.pause();
 
-    expect(stub.calls).toEqual(['playVideo', 'pauseVideo', 'seekTo(12.5, true)']);
+    expect(stub.calls).toEqual(['playVideo', 'seekTo(12.5, true)', 'pauseVideo']);
+  });
+
+  it('stays paused when seeking while not playing (YouTube would start a cued video)', async () => {
+    const { player, stub } = await mountReadyPlayer();
+
+    player.seekTo(30);
+
+    expect(stub.calls).toEqual(['seekTo(30, true)', 'pauseVideo']);
   });
 
   it('translates YouTube player states into playback statuses', async () => {

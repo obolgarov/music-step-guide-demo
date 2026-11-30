@@ -21,7 +21,10 @@
 <AppLayout currentPath={hashLocation.path}>
   {#if currentRoute}
     {@const Page = currentRoute.route.view}
-    <Page {...currentRoute.params} />
+    <!-- A new path always gets a fresh page, even when the same view shows it (track → track). -->
+    {#key hashLocation.path}
+      <Page {...currentRoute.params} />
+    {/key}
   {:else}
     <NotFoundPage />
   {/if}

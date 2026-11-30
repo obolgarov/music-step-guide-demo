@@ -5,11 +5,7 @@
 import type { ChoreographyData, DanceStep } from '@/domain/choreography';
 import type { Track } from '@/domain/media';
 import { ChoreographyRepository, loadDefaultChoreographies } from '@/features/choreography';
-import {
-  DanceStepRepository,
-  loadBuiltInDanceSteps,
-  stepCatalogDependencies,
-} from '@/features/step-catalog';
+import { DanceStepRepository, loadBuiltInDanceSteps } from '@/features/step-catalog';
 import { loadBuiltInTracks, TrackRepository, tracksDependencies } from '@/features/tracks';
 import { createPlayerRegistry, type PlayerRegistry } from '@/infrastructure/media-players';
 import {
@@ -75,10 +71,8 @@ export function featureContexts(dependencies: AppDependencies): Map<symbol, unkn
     tracksDependencies.provide({
       trackRepository: dependencies.trackRepository,
       choreographyRepository: dependencies.choreographyRepository,
-      playerRegistry: dependencies.playerRegistry,
-    }),
-    stepCatalogDependencies.provide({
       danceStepRepository: dependencies.danceStepRepository,
+      playerRegistry: dependencies.playerRegistry,
     }),
   ]);
 }

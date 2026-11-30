@@ -1,7 +1,7 @@
 import type { Component } from 'svelte';
 import { CatalogPage } from '@/features/step-catalog';
-import { PlaybackTestPage, TrackListPage, TrackPage } from '@/features/tracks';
-import { catalogPath, playbackTestPath, trackListPath } from '@/shared/paths';
+import { TrackListPage, TrackPage } from '@/features/tracks';
+import { catalogPath, trackListPath } from '@/shared/paths';
 
 export interface AppRoute {
   pattern: string;
@@ -15,5 +15,4 @@ export const routes: readonly AppRoute[] = [
   { pattern: trackListPath, view: TrackListPage },
   { pattern: '/track/:trackId', view: TrackPage },
   { pattern: catalogPath, view: CatalogPage },
-  { pattern: playbackTestPath, view: PlaybackTestPage }, // temporary manual test page
 ];

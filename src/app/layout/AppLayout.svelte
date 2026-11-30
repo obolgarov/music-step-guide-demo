@@ -1,14 +1,13 @@
 <!-- The frame around every page: app header with navigation, and the page content below. -->
 <script lang="ts">
   import type { Snippet } from 'svelte';
-  import { catalogPath, linkTo, playbackTestPath, trackListPath } from '@/shared/paths';
+  import { catalogPath, linkTo, trackListPath } from '@/shared/paths';
 
   let { currentPath, children }: { currentPath: string; children: Snippet } = $props();
 
   const navigationLinks = [
     { path: trackListPath, label: 'Tracks' },
     { path: catalogPath, label: 'Step catalog' },
-    { path: playbackTestPath, label: 'Playback test' }, // temporary
   ];
 </script>
 

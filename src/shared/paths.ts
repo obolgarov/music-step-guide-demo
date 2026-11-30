@@ -5,7 +5,6 @@
 
 export const trackListPath = '/';
 export const catalogPath = '/catalog';
-export const playbackTestPath = '/dev/playback'; // temporary test page
 
 export function trackPagePath(trackId: string): string {
   return `/track/${encodeURIComponent(trackId)}`;

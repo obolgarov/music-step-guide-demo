@@ -5,7 +5,7 @@ What the app can do. Each feature is a system made of use cases (PLAN.md, sectio
 | Feature                        | What it is for                                                             |
 | ------------------------------ | -------------------------------------------------------------------------- |
 | [tracks/](tracks/)             | The user's track list: add, rename, delete and play tracks; the track page |
-| [choreography/](choreography/) | What happens when in a track: saving and loading choreographies            |
+| [choreography/](choreography/) | What happens when in a track: the step reel, saving and loading            |
 | [step-catalog/](step-catalog/) | The dance steps: loading and saving them; the catalog page                 |
 
 Inside a feature:

@@ -267,13 +267,13 @@ src/
       add-track/                      AddTrackForm, addTrack
       rename-track/                   in-card rename view, renameTrack
       delete-track/                   delete confirmation, deleteTrack (also deletes its choreography)
-      play-track/                     Playback state, PlayerHost view
-      track-page/                     TrackPage: play-track + choreography's step reel and editing
+      play-track/                     Playback state, PlayerHost, PlaybackControls (seek bar with step ticks)
+      track-page/                     TrackPage, TrackWithSteps: play-track + choreography's step reel
       data/                           TrackRepository, built-in/tracks.json
-      dependencies.ts                 what this feature needs (TracksDependencies, useTracksDependencies)
+      dependencies.ts                 what this feature needs (TracksDependencies)
       index.ts                        public API
     choreography/                   following and editing what happens when in a track
-      step-reel/                      StepReel, StepCard (phase 4)
+      step-reel/                      StepReel, StepCard, stepReelItems
       add-step/, edit-step/, …        (phase 5)
       song-sections/                  (phase 6)
       data/                           ChoreographyRepository, built-in/ default choreographies
@@ -281,8 +281,7 @@ src/
     step-catalog/                   browsing and managing dance steps (phase 7)
       catalog/                        CatalogPage
       data/                           DanceStepRepository, built-in/dance-steps.json
-      dependencies.ts
-      index.ts
+      index.ts                        (dependencies.ts added once its views need dependencies)
 
   infrastructure/                 generic technical pieces; no feature knowledge
     storage/                        KeyValueStore, localStorage and in-memory backends, migrations
@@ -557,8 +556,10 @@ Behaviour:
   reel shows **no progress bar or duration** for the active step, since that would wrongly
   suggest the step fills the gap.
 - **Follows playback.** While the track plays, the reel scrolls smoothly so the active card stays
-  in view (near the upper third, so more upcoming steps than past steps are visible). The scroll
-  is instant when `prefers-reduced-motion` is set.
+  in view. On wide screens only the reel's own column scrolls, keeping the card in its upper third
+  so more upcoming steps than past steps are visible; on narrow screens the page scrolls under the
+  pinned player, keeping the card in the middle. The scroll is instant when
+  `prefers-reduced-motion` is set.
 - **Free scrolling.** As soon as the user scrolls the reel themselves, it stops following, so they
   can browse without it jumping back. A **"Back to current step"** button appears; tapping it, or
   jumping to a card, turns following back on.
@@ -731,14 +732,15 @@ stays the same; tests move with their code and must all pass.
   `.visually-hidden` utility in the global CSS, replacing the duplicated styles.
 - ESLint rules for section 4.2.3, and READMEs, `CLAUDE.md` and the project README updated.
 
-### Phase 4: Track page (playback view)
+### Phase 4: Track page (playback view) — done
 
 - Load the track and its choreography.
 - Remove the temporary playback test page (its folder, route and nav link).
 - The step reel: step cards with images, the active card highlighted with its description, the
   next card with a countdown, following playback, free scrolling with "Back to
   current step", and song section dividers.
-- Tap a card to jump. The progress bar shows a tick for each step.
+- Tap a card to jump (a paused track stays paused). Playback controls: play/pause, the time, and
+  a seek bar with a tick for each step.
 - The first feature integration test: render the track page with real dependencies and a fake
   player, advance time, and check the reel follows.
 

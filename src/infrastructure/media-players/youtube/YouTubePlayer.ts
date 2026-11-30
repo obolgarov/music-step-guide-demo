@@ -79,7 +79,11 @@ export class YouTubePlayer implements MediaPlayer {
 
   seekTo(time: Seconds): void {
     if (!this.player) return;
+    // YouTube starts playing when seeking a video that was never started ("cued"); seeking while
+    // not playing should leave it paused, so pause again in that case.
+    const shouldStayPaused = this.status.kind !== 'playing';
     this.player.seekTo(time, true);
+    if (shouldStayPaused) this.player.pauseVideo();
     this.timeListeners.notify(time);
   }
 
