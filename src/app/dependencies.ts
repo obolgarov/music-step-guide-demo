@@ -3,6 +3,7 @@
  * is used. Pages get the dependencies through Svelte context, so tests can swap any of them.
  */
 import { getContext, setContext } from 'svelte';
+import { createPlayerRegistry, type PlayerRegistry } from '@/features/playback';
 import { loadBuiltInData, type BuiltInData } from '@/infrastructure/built-in';
 import {
   ChoreographyRepository,
@@ -19,6 +20,8 @@ export interface AppDependencies {
   trackRepository: TrackRepository;
   danceStepRepository: DanceStepRepository;
   choreographyRepository: ChoreographyRepository;
+  /** Recognises track links and creates the right media player for each kind of track source. */
+  playerRegistry: PlayerRegistry;
 }
 
 export interface DependencyOptions {
@@ -26,6 +29,8 @@ export interface DependencyOptions {
   keyValueStore?: KeyValueStore;
   /** The data that ships with the app. Defaults to the files in src/built-in/. */
   builtInData?: BuiltInData;
+  /** The supported track sources and their players. Defaults to the real ones (YouTube). */
+  playerRegistry?: PlayerRegistry;
 }
 
 export async function createDependencies(
@@ -43,6 +48,7 @@ export async function createDependencies(
       keyValueStore,
       builtInData.defaultChoreographies,
     ),
+    playerRegistry: options.playerRegistry ?? createPlayerRegistry(),
   };
 }
 

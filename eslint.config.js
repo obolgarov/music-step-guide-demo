@@ -6,7 +6,7 @@ import ts from 'typescript-eslint';
 import svelteConfig from './svelte.config.js';
 
 /**
- * Architecture rules (see plan.md, section 4):
+ * Architecture rules (see PLAN.md, section 4):
  * - Code outside a feature slice may only import the slice's public `index.ts`
  *   (`@/features/track-page`), never its internal files.
  * - The domain is plain TypeScript: no Svelte, no features, no infrastructure, no app wiring.

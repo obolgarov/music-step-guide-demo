@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 /**
  * Every directory under src/ (except __test__ folders) explains itself in a README.md
- * (plan.md, section 4.5). The READMEs are written and kept up to date by coding agents.
+ * (PLAN.md, section 4.5). The READMEs are written and kept up to date by coding agents.
  */
 describe('directory READMEs', () => {
   // Lists every file under src/ without loading it.

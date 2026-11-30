@@ -91,6 +91,8 @@ copied into the README.
 | **Track page**           | `features/track-page`                 | The main screen for one track: it plays the track, shows the active and next step, and allows editing steps and song sections.                                                                                            |
 | **App layout**           | `AppLayout`                           | The frame around every page: the app header, main navigation, and the area the current page renders into. Each page arranges its own content inside it.                                                                   |
 | **Media player**         | `MediaPlayer`                         | The interface for playing, pausing and seeking any track source. Each kind of track source has its own implementation (adapter).                                                                                          |
+| **Playback**             | `Playback`                            | The playback of one track as reactive state for the UI: status, playhead (`currentTime`), duration, and play/pause/seek. Works the same for every kind of track source.                                                   |
+| **Player registry**      | `PlayerRegistry`                      | The supported kinds of track source: recognises pasted links and creates the right media player for a track source.                                                                                                       |
 | **Seconds**              | `Seconds`                             | The only unit of time in the domain. Every time value is stored in seconds.                                                                                                                                               |
 | **Beat grid** (later)    | `BeatGrid`                            | A track's optional BPM, first-beat offset and beats per bar. Used only to snap and label times while editing.                                                                                                             |
 
@@ -224,14 +226,16 @@ src/
       AddTrackForm.svelte
       trackLibrary.svelte.ts    # state and use cases
       index.ts
-    playback/                   # MediaPlayer port, player registry, YouTube adapter
-      MediaPlayer.ts            # the interface
-      playerRegistry.ts         # TrackSource kind -> adapter, plus link parsers
+    playback/                   # MediaPlayer interface, player registry, YouTube adapter
+      MediaPlayer.ts            # the MediaPlayer and TrackSourceAdapter interfaces
+      PlayerRegistry.ts         # the adapters: parse links, create the right player
+      Playback.svelte.ts        # reactive playback state: status, current time, duration
+      PlayerHost.svelte         # shows a Playback's player on the page
       youtube/
-        YouTubePlayer.ts
         parseYouTubeLink.ts
-      PlayerHost.svelte         # renders the correct player for a source
-      playbackState.svelte.ts   # current time, playing/paused, duration
+        youTubeIframeApi.ts     # types for YouTube's API and the script loader
+        YouTubePlayer.ts
+        youTubeAdapter.ts
       index.ts
     track-page/                 # THE main screen: plays one track, shows its steps and song sections, edits inline
       TrackPage.svelte
@@ -289,33 +293,41 @@ domain type. Existing slices rarely need to change.
 
 ```ts
 interface MediaPlayer {
-  mount(container: HTMLElement): Promise<void>;
-  load(source: TrackSource): Promise<void>;
+  mount(container: HTMLElement, source: TrackSource): Promise<void>; // resolves when ready
   play(): void;
   pause(): void;
   seekTo(time: Seconds): void;
-  getCurrentTime(): Seconds;
   getDuration(): Seconds | undefined;
-  onStateChange(listener: (state: PlaybackStatus) => void): Unsubscribe;
+  onStatusChange(listener: (status: PlaybackStatus) => void): Unsubscribe;
+  onTimeChange(listener: (time: Seconds) => void): Unsubscribe; // while playing, and after seeking
   destroy(): void;
-  // later, optional: setPlaybackRate(rate)
 }
+
+type PlaybackStatus =
+  | { kind: 'loading' }
+  | { kind: 'paused' }
+  | { kind: 'playing' }
+  | { kind: 'ended' }
+  | { kind: 'error'; message: string };
 
 interface TrackSourceAdapter {
   kind: TrackSource['kind'];
-  parseLink(input: string): TrackSource | null; // e.g. a youtube.com or youtu.be URL -> { kind: 'youtube', videoId }
+  parseLink(link: string): TrackSource | undefined; // e.g. a youtube.com or youtu.be URL
   createPlayer(): MediaPlayer;
 }
 ```
 
-- `playerRegistry` holds the adapters. "Add a link" asks each adapter to parse the input, and the
-  first match wins. To add Spotify, file or URL support later, write one adapter and register it.
-  No other code changes.
-- The YouTube API has no `timeupdate` event, so `playbackState` **polls `getCurrentTime()` with
-  `requestAnimationFrame`** (about every 100–200 ms) while the track is playing. Native media
-  adapters added later can use real events behind the same interface.
-- A `FakeMediaPlayer` is used in component tests and end-to-end tests, so they don't depend on
-  YouTube.
+- `PlayerRegistry` holds the adapters. "Add a link" asks each adapter to parse the input, and the
+  first match wins; `createPlayer(source)` picks the adapter for the source's kind. Supporting a
+  new kind of track source means writing one adapter and registering it. No other code changes.
+- Every player reports time changes itself (`onTimeChange`). YouTube's API has no time event, so
+  the YouTube adapter reads the current time every 100 ms while playing (and once after seeking).
+  Other adapters can use real media events behind the same interface.
+- `Playback` wraps a `MediaPlayer` as reactive state for the UI (`status`, `currentTime`,
+  `duration`, `isPlaying`, plus `play`/`pause`/`togglePlay`/`seekTo`). `PlayerHost.svelte` shows its
+  player on the page.
+- `FakeMediaPlayer` (in `src/test-support/`) implements `MediaPlayer` for tests: it plays nothing
+  and the test controls time and events.
 
 ### 4.4 Persistence
 
@@ -614,7 +626,8 @@ Each phase ends with working, tested software.
 - The `MediaPlayer` interface, the player registry, the YouTube adapter and the link parser
   (supports `youtube.com/watch`, `youtu.be`, `shorts` and `embed` URLs).
 - `PlayerHost.svelte` and `playbackState` (play/pause/seek/current time, with polling).
-- `FakeMediaPlayer` (with controllable time) and a fake player registry for tests.
+- `FakeMediaPlayer` (with controllable time) and a fake player registry for tests, used by
+  default in `createTestDependencies()`.
 - Adapter integration tests for the YouTube adapter against a stub of the YouTube IFrame API.
 
 ### Phase 3: Track library
@@ -777,9 +790,10 @@ pages: add a YouTube link in the library, open the track, place steps, reload an
 persisted; override a built-in track and reset it; add a song section and jump to it; check the
 page never scrolls sideways.
 
-To keep these reliable, the end-to-end build uses `FakeMediaPlayer` instead of YouTube (chosen
-with a test-only build flag in `createDependencies`). One optional smoke test runs against real
-YouTube, outside the normal CI run.
+To keep these reliable, the end-to-end build will use `FakeMediaPlayer` instead of YouTube
+(chosen with a test-only build flag in `createDependencies`), added when the first end-to-end
+test plays a track. `FakeMediaPlayer` then moves out of `src/test-support/` so the build can
+include it. One optional smoke test runs against real YouTube, outside the normal CI run.
 
 ---
 

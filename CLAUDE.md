@@ -1,13 +1,13 @@
 # Music Step Guide: instructions for coding agents
 
-Read `README.md` (how to run and the architecture rules) and `plan.md` (the development plan,
+Read `README.md` (how to run and the architecture rules) and `PLAN.md` (the development plan,
 domain model, glossary and UX) before making changes.
 
 ## Directory READMEs (required)
 
 Every directory under `src/` (except `__test__/` folders) has a `README.md` explaining what it is
 for and how it fits with the rest of the app. People read these to understand the code; agents
-write them. See plan.md, section 4.5.
+write them. See PLAN.md, section 4.5.
 
 - When you **create a directory**, create its `README.md` in the same change.
 - When you **change a directory's purpose, main files, public API or connections**, update its
@@ -22,9 +22,9 @@ write them. See plan.md, section 4.5.
 ## Other conventions
 
 - Use pnpm for every command (`pnpm test`, `pnpm lint`, `pnpm check`, `pnpm test:e2e`).
-- Names come from the glossary in plan.md, section 3.0. Add new domain terms there first.
+- Names come from the glossary in PLAN.md, section 3.0. Add new domain terms there first.
 - Build only what the current phase needs. No placeholder fields, options or comments for future
-  features (e.g. `// later: …`); the roadmap lives in plan.md.
+  features (e.g. `// later: …`); the roadmap lives in PLAN.md.
 - Unit and integration tests go in a `__test__/` folder next to the files they test;
   integration tests end in `.integration.test.ts`.
 - Before finishing, run `pnpm lint`, `pnpm check` and `pnpm test`.

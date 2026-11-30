@@ -4,7 +4,7 @@ A static web app that plays a music track (YouTube in v1) and shows which dance 
 each moment. Steps and song sections can be edited right on the track page and are saved in the
 browser. There is no server and no login.
 
-See [plan.md](plan.md) for the full development plan, domain model and UX design.
+See [PLAN.md](PLAN.md) for the full development plan, domain model and UX design.
 
 ## Getting started
 
@@ -69,7 +69,7 @@ Rules (enforced by ESLint where possible):
 - **The domain is plain TypeScript**: no Svelte, and no imports from features, infrastructure,
   app or UI code.
 - **Use the `@/` alias** (points to `src/`) to import from another area.
-- **Names come from the glossary** in [plan.md, section 3.0](plan.md#30-glossary-shared-vocabulary).
+- **Names come from the glossary** in [PLAN.md, section 3.0](PLAN.md#30-glossary-shared-vocabulary).
 
 ### Adding a feature
 
@@ -79,7 +79,7 @@ Rules (enforced by ESLint where possible):
 4. Put domain rules in `src/domain/`. Put unit and component tests in a `__test__/` folder next to
    the files they test (e.g. `src/app/router/__test__/matchRoute.test.ts`).
 5. Add new domain terms to the glossary.
-6. Write the slice's `README.md` using the feature template (plan.md, section 4.5).
+6. Write the slice's `README.md` using the feature template (PLAN.md, section 4.5).
 
 ### Styling
 

@@ -1,6 +1,6 @@
 <!--
   Placeholder: the track page is built in phases 4–6.
-  It already has the final responsive layout (plan.md, sections 5.4 and 5.5):
+  It already has the final responsive layout (PLAN.md, sections 5.4 and 5.5):
   - narrow screens: player, controls and song sections pinned at the top; the step reel scrolls below
   - wide screens: player, controls and song sections on the left; the step reel on the right
 -->

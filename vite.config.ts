@@ -17,7 +17,7 @@ export default defineConfig({
     environment: 'jsdom',
     setupFiles: ['./src/test-setup.ts'],
     restoreMocks: true,
-    // Two groups, run together by `pnpm test` or separately (plan.md, section 7).
+    // Two groups, run together by `pnpm test` or separately (PLAN.md, section 7).
     projects: [
       {
         extends: true,
