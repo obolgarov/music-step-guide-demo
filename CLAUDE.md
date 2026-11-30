@@ -23,6 +23,8 @@ write them. See plan.md, section 4.5.
 
 - Use pnpm for every command (`pnpm test`, `pnpm lint`, `pnpm check`, `pnpm test:e2e`).
 - Names come from the glossary in plan.md, section 3.0. Add new domain terms there first.
+- Build only what the current phase needs. No placeholder fields, options or comments for future
+  features (e.g. `// later: …`); the roadmap lives in plan.md.
 - Unit and integration tests go in a `__test__/` folder next to the files they test;
   integration tests end in `.integration.test.ts`.
 - Before finishing, run `pnpm lint`, `pnpm check` and `pnpm test`.

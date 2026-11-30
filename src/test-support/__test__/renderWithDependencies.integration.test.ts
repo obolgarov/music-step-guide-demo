@@ -36,8 +36,4 @@ describe('renderWithDependencies', () => {
 
     expect(await screen.findByText('Tracks: 0')).toBeInTheDocument();
   });
-
-  it('reports in-memory storage as not persistent', async () => {
-    expect((await createTestDependencies()).isStoragePersistent).toBe(false);
-  });
 });

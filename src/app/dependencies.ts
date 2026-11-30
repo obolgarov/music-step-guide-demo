@@ -16,8 +16,6 @@ import {
 } from '@/infrastructure/storage';
 
 export interface AppDependencies {
-  /** False when changes can't be saved (e.g. the browser blocks localStorage). */
-  isStoragePersistent: boolean;
   trackRepository: TrackRepository;
   danceStepRepository: DanceStepRepository;
   choreographyRepository: ChoreographyRepository;
@@ -39,7 +37,6 @@ export async function createDependencies(
   await migrateToCurrentSchema(keyValueStore);
 
   return {
-    isStoragePersistent: keyValueStore.isPersistent,
     trackRepository: new TrackRepository(keyValueStore, builtInData.tracks),
     danceStepRepository: new DanceStepRepository(keyValueStore, builtInData.danceSteps),
     choreographyRepository: new ChoreographyRepository(

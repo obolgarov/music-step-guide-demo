@@ -4,8 +4,7 @@ import { LocalStorageKeyValueStore } from './LocalStorageKeyValueStore';
 
 /**
  * Uses localStorage when the browser allows it. Otherwise (e.g. storage blocked in a private
- * window) the app keeps working with in-memory storage, and `isPersistent` is false so the UI
- * can warn that changes won't be saved.
+ * window) the app keeps working with in-memory storage; changes are then lost on reload.
  */
 export function createBrowserKeyValueStore(): KeyValueStore {
   return isLocalStorageAvailable() ? new LocalStorageKeyValueStore() : new InMemoryKeyValueStore();

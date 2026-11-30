@@ -5,9 +5,6 @@
  * (like IndexedDB) can be added later without changing any callers.
  */
 export interface KeyValueStore {
-  /** False when data only lives in memory and is lost on reload (e.g. localStorage is blocked). */
-  readonly isPersistent: boolean;
-
   /** Returns a copy of the stored value, or `undefined` if nothing is stored under the key. */
   read(key: string): Promise<unknown>;
 

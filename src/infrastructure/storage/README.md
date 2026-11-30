@@ -8,7 +8,7 @@ fits. All v1 data uses a `KeyValueStore`.
 - `LocalStorageKeyValueStore.ts`: stores JSON in the browser's localStorage, under keys prefixed
   with `music-step-guide.`.
 - `InMemoryKeyValueStore.ts`: memory only. Used in tests and as the fallback when localStorage is
-  blocked (`isPersistent` is then `false`).
+  blocked.
 - `createBrowserKeyValueStore.ts`: picks localStorage if the browser allows it, otherwise memory.
 - `schemaMigrations.ts`: the stored `schemaVersion` and the list of migrations;
   `migrateToCurrentSchema()` runs pending migrations at startup, on any backend.

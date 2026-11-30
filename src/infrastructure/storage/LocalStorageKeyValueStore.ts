@@ -5,8 +5,6 @@ import { StorageWriteError, type KeyValueStore } from './KeyValueStore';
  * Every key gets a prefix, so the app's data doesn't mix with anything else on the same origin.
  */
 export class LocalStorageKeyValueStore implements KeyValueStore {
-  readonly isPersistent = true;
-
   constructor(
     private readonly storage: Storage = window.localStorage,
     private readonly keyPrefix = 'music-step-guide.',

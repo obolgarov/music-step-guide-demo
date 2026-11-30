@@ -8,10 +8,6 @@ describe('LocalStorageKeyValueStore', () => {
 
   describeKeyValueStoreContract(() => new LocalStorageKeyValueStore(window.localStorage));
 
-  it('is persistent', () => {
-    expect(new LocalStorageKeyValueStore(window.localStorage).isPersistent).toBe(true);
-  });
-
   it('stores values as JSON under prefixed keys', async () => {
     const store = new LocalStorageKeyValueStore(window.localStorage, 'test.');
     await store.write('record', { a: 1 });

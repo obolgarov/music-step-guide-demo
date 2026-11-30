@@ -5,7 +5,6 @@ import type { KeyValueStore } from './KeyValueStore';
  * Values are copied on the way in and out, so it behaves like real storage.
  */
 export class InMemoryKeyValueStore implements KeyValueStore {
-  readonly isPersistent = false;
   private readonly values = new Map<string, unknown>();
 
   async read(key: string): Promise<unknown> {

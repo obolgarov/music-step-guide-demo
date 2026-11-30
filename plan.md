@@ -797,6 +797,8 @@ YouTube, outside the normal CI run.
 - Put unit and component tests in a `__test__/` folder next to the code they test
   (`choreography/__test__/Choreography.test.ts`). See section 7.
 - Write comments that explain _why_, not _what_.
+- Build only what the current phase needs. No placeholder fields, options or comments for future
+  features; the roadmap lives in this plan, not in the code.
 - Every directory has a `README.md`, written and kept up to date by the LLM that changes the
   directory (section 4.5).
 - Record significant decisions as short notes in `docs/decisions/` (e.g. "time is always
