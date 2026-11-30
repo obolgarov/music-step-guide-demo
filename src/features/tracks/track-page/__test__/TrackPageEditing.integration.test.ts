@@ -81,7 +81,9 @@ describe('editing steps on the track page', () => {
     const editor = screen.getByRole('dialog', { name: 'Edit step' });
     expect(within(editor).getByRole('radio', { name: 'Box Step' })).toBeChecked();
     await userEvent.click(within(editor).getByRole('radio', { name: 'Jazz Box' }));
-    await userEvent.click(within(editor).getByRole('button', { name: 'Later by 1 second' }));
+    await userEvent.click(
+      within(editor).getByRole('button', { name: 'Starts at: later by 1 second' }),
+    );
     await userEvent.click(within(editor).getByRole('button', { name: 'Save' }));
 
     expect(within(reel()).getByRole('button', { name: 'Jazz Box at 0:17' })).toBeInTheDocument();

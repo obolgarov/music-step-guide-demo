@@ -10,6 +10,7 @@
   import type { Track } from '@/domain/media';
   import {
     ResetChoreographyConfirmation,
+    SongSectionsBar,
     StepsPanel,
     type TrackChoreography,
   } from '@/features/choreography';
@@ -77,6 +78,12 @@
   <div class="player-area" bind:clientHeight={playerAreaHeight}>
     <PlayerHost {playback} />
     <PlaybackControls {playback} markers={stepMarkers} />
+    <SongSectionsBar
+      {trackChoreography}
+      {playhead}
+      maxTime={maxStepTime}
+      onJump={(time) => playback.seekTo(stepTimeToMedia(time))}
+    />
   </div>
 
   <div class="step-reel-area">
@@ -93,6 +100,9 @@
 <style>
   .track-with-steps {
     display: grid;
+    /* One column no wider than the screen, so wide content (the song section chips) scrolls
+       inside itself instead of widening the page. */
+    grid-template-columns: minmax(0, 1fr);
     grid-template-areas:
       'header'
       'player'
@@ -131,7 +141,8 @@
     /* Narrow screens: keep the player in view while the step reel scrolls underneath. */
     position: sticky;
     top: 0;
-    z-index: 1;
+    /* Above the step reel's sticky header, so menus opened here (song sections) show on top. */
+    z-index: 2;
     padding: var(--space-2) 0;
     background: var(--color-background);
   }

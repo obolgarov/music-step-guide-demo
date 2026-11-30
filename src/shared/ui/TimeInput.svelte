@@ -43,12 +43,13 @@
     isTextInvalid = false;
   }
 
-  const nudges = [
-    { offset: -1, label: '−1 s', accessibleLabel: 'Earlier by 1 second' },
-    { offset: -0.1, label: '−0.1', accessibleLabel: 'Earlier by a tenth of a second' },
-    { offset: 0.1, label: '+0.1', accessibleLabel: 'Later by a tenth of a second' },
-    { offset: 1, label: '+1 s', accessibleLabel: 'Later by 1 second' },
-  ];
+  // The field's label is part of each button's name, so forms with several time fields stay clear.
+  const nudges = $derived([
+    { offset: -1, label: '−1 s', accessibleLabel: `${label}: earlier by 1 second` },
+    { offset: -0.1, label: '−0.1', accessibleLabel: `${label}: earlier by a tenth of a second` },
+    { offset: 0.1, label: '+0.1', accessibleLabel: `${label}: later by a tenth of a second` },
+    { offset: 1, label: '+1 s', accessibleLabel: `${label}: later by 1 second` },
+  ]);
 </script>
 
 <div class="time-input">

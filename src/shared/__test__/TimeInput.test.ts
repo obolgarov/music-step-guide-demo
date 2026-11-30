@@ -16,9 +16,11 @@ describe('TimeInput', () => {
   it('nudges by tenths and whole seconds', async () => {
     const input = renderTimeInput();
 
-    await userEvent.click(screen.getByRole('button', { name: 'Later by 1 second' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Time: later by 1 second' }));
     expect(input).toHaveValue('0:19.3');
-    await userEvent.click(screen.getByRole('button', { name: 'Earlier by a tenth of a second' }));
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Time: earlier by a tenth of a second' }),
+    );
     expect(input).toHaveValue('0:19.2');
   });
 
@@ -48,7 +50,7 @@ describe('TimeInput', () => {
   it('stays between min and max', async () => {
     const input = renderTimeInput({ value: 0.5, max: 10 });
 
-    await userEvent.click(screen.getByRole('button', { name: 'Earlier by 1 second' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Time: earlier by 1 second' }));
     expect(input).toHaveValue('0:00.0');
 
     await userEvent.clear(input);

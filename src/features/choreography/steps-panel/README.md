@@ -7,7 +7,7 @@ step editor they open.
   choreography time), the track's length (`maxTime`) and `onJump(time)`. It gives the
   [step reel](../step-reel/) its actions ("+ Add step at <playhead>", and each card's menu: Jump
   here, Edit this step, Move to current time, Add step after, Delete), opens the
-  [step editor](../step-editor/) for adding and editing, and shows a message if a change couldn't
-  be saved.
+  [step editor](../step-editor/) for adding and editing, and shows a message if one of its changes
+  couldn't be made.
 
 Used by the [track page](../../tracks/track-page/).

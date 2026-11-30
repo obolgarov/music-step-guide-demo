@@ -28,6 +28,8 @@
   type EditorRequest =
     { mode: 'add'; initialStep: NewStep } | { mode: 'edit'; step: StepPlacement };
   let editorRequest: EditorRequest | undefined = $state();
+  /** Why the last change asked for here couldn't be made. */
+  let problem: string | undefined = $state();
 
   const roundToTenth = (time: StepTime) => Math.round(time * 10) / 10;
 
@@ -35,32 +37,35 @@
     addStepAtPlayhead: () =>
       (editorRequest = { mode: 'add', initialStep: { at: roundToTenth(playhead) } }),
     editStep: (step) => (editorRequest = { mode: 'edit', step }),
-    moveStepToPlayhead: (step) => trackChoreography.moveStep(step.id, roundToTenth(playhead)),
+    moveStepToPlayhead: async (step) => {
+      problem = await trackChoreography.moveStep(step.id, roundToTenth(playhead));
+    },
     addStepAfter: (step) =>
       (editorRequest = {
         mode: 'add',
         initialStep: { at: timeForStepAfter(trackChoreography.choreography, step) },
       }),
-    deleteStep: (step) => trackChoreography.deleteStep(step.id),
+    deleteStep: async (step) => {
+      problem = await trackChoreography.deleteStep(step.id);
+    },
   };
 
   async function save(request: EditorRequest, values: NewStep) {
-    if (request.mode === 'add') {
-      await trackChoreography.addStep(values);
-    } else {
-      await trackChoreography.editStep(request.step.id, {
-        at: values.at,
-        danceStepId: values.danceStepId,
-        note: values.note,
-      });
-    }
-    if (!trackChoreography.problem) editorRequest = undefined;
+    problem =
+      request.mode === 'add'
+        ? await trackChoreography.addStep(values)
+        : await trackChoreography.editStep(request.step.id, {
+            at: values.at,
+            danceStepId: values.danceStepId,
+            note: values.note,
+          });
+    if (!problem) editorRequest = undefined;
   }
 </script>
 
 <div class="steps-panel">
-  {#if trackChoreography.problem}
-    <p class="problem" role="alert">{trackChoreography.problem}</p>
+  {#if problem}
+    <p class="problem" role="alert">{problem}</p>
   {/if}
 
   <StepReel

@@ -61,6 +61,24 @@ describe('TrackChoreography', () => {
     expect((await saved('built-in')).steps).toHaveLength(2);
   });
 
+  it('adds, edits and deletes song sections, refusing overlaps', async () => {
+    const trackChoreography = await TrackChoreography.load(repository, 'user-track');
+
+    expect(
+      await trackChoreography.addSongSection({ name: 'Intro', start: 0, end: 10 }),
+    ).toBeUndefined();
+    const intro = trackChoreography.choreography.songSections[0]!;
+    expect(await trackChoreography.editSongSection(intro.id, { name: 'Opening' })).toBeUndefined();
+    expect((await saved('user-track')).songSections[0]?.name).toBe('Opening');
+
+    const problem = await trackChoreography.addSongSection({ name: 'Verse', start: 5, end: 20 });
+    expect(problem).toMatch(/overlap/);
+    expect(trackChoreography.choreography.songSections).toHaveLength(1);
+
+    expect(await trackChoreography.deleteSongSection(intro.id)).toBeUndefined();
+    expect((await saved('user-track')).songSections).toEqual([]);
+  });
+
   it("never marks a user track's changes as an override", async () => {
     const trackChoreography = await TrackChoreography.load(repository, 'user-track');
     await trackChoreography.addStep({ at: 1 });
@@ -70,9 +88,9 @@ describe('TrackChoreography', () => {
   it('keeps the current choreography and reports a problem when a change is not allowed', async () => {
     const trackChoreography = await TrackChoreography.load(repository, 'built-in');
 
-    await trackChoreography.addStep({ at: -5 });
+    const problem = await trackChoreography.addStep({ at: -5 });
 
-    expect(trackChoreography.problem).toMatch(/0 or more/);
+    expect(problem).toMatch(/0 or more/);
     expect(trackChoreography.choreography.steps).toHaveLength(2);
   });
 });

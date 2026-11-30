@@ -1,29 +1,40 @@
 import type {
   Choreography,
+  NewSongSection,
   NewStep,
   PlacementId,
+  SongSectionChanges,
+  SongSectionId,
   StepChanges,
   StepTime,
   TrackId,
 } from '@/domain/choreography';
+import { addSongSection } from '../add-song-section/addSongSection';
 import { addStep } from '../add-step/addStep';
 import type { ChoreographyRepository } from '../data/ChoreographyRepository';
+import { deleteSongSection } from '../delete-song-section/deleteSongSection';
 import { deleteStep } from '../delete-step/deleteStep';
+import { editSongSection } from '../edit-song-section/editSongSection';
 import { editStep } from '../edit-step/editStep';
 import { moveStep } from '../move-step/moveStep';
 import { resetChoreography } from '../reset-choreography/resetChoreography';
 
 /**
+ * Why a change couldn't be made (e.g. song sections would overlap), or undefined when it was made.
+ * Each view shows the problems of the changes it asked for.
+ */
+export type ChangeProblem = string | undefined;
+
+/**
  * The choreography of the track being practised, as reactive state for the views. Runs the
  * choreography use cases; every change is saved straight away (for a built-in track, the first
- * change creates its override).
+ * change creates its override). A change that isn't allowed leaves the choreography as it was and
+ * returns the problem.
  */
 export class TrackChoreography {
   choreography: Choreography;
   /** True when this built-in track's choreography has been changed (so it can be reset). */
   hasOverride: boolean;
-  /** Why the last change couldn't be saved, if it couldn't. */
-  problem = $state('');
   /** True for built-in tracks, which have a default choreography to reset to. */
   readonly hasDefault: boolean;
 
@@ -52,32 +63,53 @@ export class TrackChoreography {
     });
   }
 
-  addStep(newStep: NewStep): Promise<void> {
+  addStep(newStep: NewStep): Promise<ChangeProblem> {
     return this.change((choreography) =>
       addStep(this.choreographyRepository, choreography, newStep),
     );
   }
 
-  editStep(placementId: PlacementId, changes: StepChanges): Promise<void> {
+  editStep(placementId: PlacementId, changes: StepChanges): Promise<ChangeProblem> {
     return this.change((choreography) =>
       editStep(this.choreographyRepository, choreography, placementId, changes),
     );
   }
 
-  moveStep(placementId: PlacementId, time: StepTime): Promise<void> {
+  moveStep(placementId: PlacementId, time: StepTime): Promise<ChangeProblem> {
     return this.change((choreography) =>
       moveStep(this.choreographyRepository, choreography, placementId, time),
     );
   }
 
-  deleteStep(placementId: PlacementId): Promise<void> {
+  deleteStep(placementId: PlacementId): Promise<ChangeProblem> {
     return this.change((choreography) =>
       deleteStep(this.choreographyRepository, choreography, placementId),
     );
   }
 
-  async resetToDefault(): Promise<void> {
-    await this.run(async () => {
+  addSongSection(newSongSection: NewSongSection): Promise<ChangeProblem> {
+    return this.change((choreography) =>
+      addSongSection(this.choreographyRepository, choreography, newSongSection),
+    );
+  }
+
+  editSongSection(
+    songSectionId: SongSectionId,
+    changes: SongSectionChanges,
+  ): Promise<ChangeProblem> {
+    return this.change((choreography) =>
+      editSongSection(this.choreographyRepository, choreography, songSectionId, changes),
+    );
+  }
+
+  deleteSongSection(songSectionId: SongSectionId): Promise<ChangeProblem> {
+    return this.change((choreography) =>
+      deleteSongSection(this.choreographyRepository, choreography, songSectionId),
+    );
+  }
+
+  resetToDefault(): Promise<ChangeProblem> {
+    return this.run(async () => {
       this.choreography = await resetChoreography(
         this.choreographyRepository,
         this.choreography.trackId,
@@ -87,19 +119,21 @@ export class TrackChoreography {
   }
 
   /** Applies and saves a change; on success the edited choreography becomes the current one. */
-  private change(useCase: (choreography: Choreography) => Promise<Choreography>): Promise<void> {
+  private change(
+    useCase: (choreography: Choreography) => Promise<Choreography>,
+  ): Promise<ChangeProblem> {
     return this.run(async () => {
       this.choreography = await useCase(this.choreography);
       this.hasOverride = this.hasDefault;
     });
   }
 
-  private async run(action: () => Promise<void>): Promise<void> {
+  private async run(action: () => Promise<void>): Promise<ChangeProblem> {
     try {
       await action();
-      this.problem = '';
+      return undefined;
     } catch (error) {
-      this.problem = error instanceof Error ? error.message : 'The change could not be saved.';
+      return error instanceof Error ? error.message : 'The change could not be saved.';
     }
   }
 }

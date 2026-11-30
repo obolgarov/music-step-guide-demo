@@ -99,6 +99,7 @@ copied into the README.
 | **Step card**            | `StepCard`                             | One step placement shown in the step reel: the dance step's image, name and time. It is styled as past, active or upcoming.                                                                                                                                                                                                                                                                        |
 | **Step editor**          | `StepEditorSheet`                      | The sheet for adding or editing one step placement: its dance step (or none), start time and note.                                                                                                                                                                                                                                                                                                 |
 | **Steps panel**          | `StepsPanel`                           | What the track page shows for a track's steps: the step reel with its editing actions and the step editor.                                                                                                                                                                                                                                                                                         |
+| **Song sections bar**    | `SongSectionsBar`                      | The row of chips on the track page, one per song section, with the current one highlighted; used to jump to and edit song sections.                                                                                                                                                                                                                                                                |
 | **Playhead**             | `currentTime`                          | The current playback position in the track.                                                                                                                                                                                                                                                                                                                                                        |
 | **Track page**           | `TrackPage`                            | The main screen for one track (the page at `#/track/<trackId>`): it plays the track, shows the step reel, and allows editing steps and song sections.                                                                                                                                                                                                                                              |
 | **App layout**           | `AppLayout`                            | The frame around every page: the app header, main navigation, and the area the current page renders into. Each page arranges its own content inside it.                                                                                                                                                                                                                                            |
@@ -282,7 +283,10 @@ src/
       move-step/, delete-step/          moveStep, deleteStep
       reset-choreography/             resetChoreography, ResetChoreographyConfirmation
       track-choreography/             TrackChoreography: the state the above share; saves every change
-      song-sections/                  (phase 6)
+      song-sections/                  SongSectionsBar (chips), SongSectionEditorSheet
+      add-song-section/,              the song section use cases: addSongSection,
+      edit-song-section/,               editSongSection, deleteSongSection
+      delete-song-section/
       data/                           ChoreographyRepository, built-in/ default choreographies
       index.ts                        (dependencies.ts added once its views need dependencies)
     step-catalog/                   browsing and managing dance steps (phase 7)
@@ -588,13 +592,17 @@ Behaviour:
 
 ### 5.3 Song sections are kept apart from steps
 
-Song sections have their **own strip**, positioned separately from the step reel, so the user does
-not confuse the song's structure with the dance steps:
+Song sections have their **own row of chips** under the playback controls, positioned separately
+from the step reel, so the user does not confuse the song's structure with the dance steps:
 
-- Desktop: a coloured strip directly **under the video**, across the full width, with one block
-  per song section sized by its duration. Clicking a block jumps to its start.
-- Mobile: a horizontally scrollable row of **song section chips** under the player controls.
-- The current song section is highlighted while the track plays.
+- One quiet chip per song section, with the current section highlighted while the track plays.
+  Pressing a chip jumps to its start; its "⋯" menu edits it. "+ Add section" adds one at the
+  playhead.
+- Wide screens: the chips wrap onto more rows. Narrow screens: one row that scrolls sideways,
+  pinned with the player.
+- (The plan first described blocks sized by duration on wide screens. Chips were chosen instead:
+  short sections would make blocks too small for a name and a menu, and one quiet design suits
+  both screen sizes.)
 
 ### 5.4 Desktop layout (wide)
 
@@ -769,13 +777,16 @@ stays the same; tests move with their code and must all pass.
   tracks whose steps have been changed. Renaming and deleting the track from the track page's
   header menu (section 5.1) aren't on the track page yet; they're on the track list.
 
-### Phase 6: Song sections
+### Phase 6: Song sections — done
 
-- The song section strip (desktop) and song section chips (mobile), highlighting the current
-  song section.
-- Add, rename, adjust times, set start to current time, and delete. Jump to a song section.
-- Validation: song sections must not overlap; the editor proposes sensible defaults (start at the
-  playhead, end at the next song section's start).
+- The song sections bar: a row of chips (wrapping on wide screens, scrolling sideways on narrow
+  ones), highlighting the current song section. Pressing a chip jumps to its start.
+- Add (at the playhead), rename and edit times, set start to current time, and delete, from
+  "+ Add section" and each chip's "⋯" menu, with the song section editor sheet.
+- Validation: song sections must not overlap and must end after they start; problems are shown
+  where the change was asked for (in the editor, or under the chips). The editor proposes
+  sensible defaults (start at the playhead, end at the next song section's start or the end of the
+  track).
 
 ### Phase 7: Step catalog
 

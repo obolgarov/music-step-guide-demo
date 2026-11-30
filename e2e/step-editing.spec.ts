@@ -15,8 +15,8 @@ test('adds a step, keeps it after reloading, and resets the track to its default
   const editor = page.getByRole('dialog', { name: 'Add step' });
   await editor.locator('label', { hasText: 'Pivot Turn' }).click();
   await expect(editor.getByRole('radio', { name: 'Pivot Turn' })).toBeChecked();
-  await editor.getByLabel('Starts at').fill('0:45.5');
-  await editor.getByLabel('Starts at').press('Enter');
+  await editor.getByLabel('Starts at', { exact: true }).fill('0:45.5');
+  await editor.getByLabel('Starts at', { exact: true }).press('Enter');
   await editor.getByRole('button', { name: 'Add step' }).click();
   await expect(reel.getByRole('button', { name: 'Pivot Turn at 0:45', exact: true })).toBeVisible();
 

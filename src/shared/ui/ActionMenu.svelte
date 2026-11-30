@@ -1,6 +1,8 @@
 <!--
   The "⋯" menu used for editing actions throughout the app (PLAN.md, section 5.1).
   Keyboard: Enter/Space opens it, arrow keys move between items, Escape closes it.
+  The open menu is positioned against the window, so no scrolling container can cut it off; it
+  follows its button when the page scrolls, and opens upward when there isn't room below.
 -->
 <script module lang="ts">
   export interface ActionMenuItem {
@@ -24,22 +26,44 @@
   } = $props();
 
   let isOpen = $state(false);
-  /** Opens above its button when there isn't room below it (e.g. near the bottom of the window). */
-  let opensUpward = $state(false);
   let menuRoot: HTMLElement;
   let toggleButton: HTMLButtonElement;
   let menuList: HTMLUListElement | undefined = $state();
 
+  /** Where the open menu sits in the window: below its button, or above it when there's no room. */
+  let position: { top?: number; bottom?: number; right: number } = $state({ right: 0 });
+  const GAP = 4;
+
+  function placeMenu() {
+    const button = toggleButton.getBoundingClientRect();
+    const menuHeight = menuList?.offsetHeight ?? 0;
+    const right = window.innerWidth - button.right;
+    const fitsBelow = button.bottom + GAP + menuHeight <= window.innerHeight;
+    const fitsAbove = button.top - GAP >= menuHeight;
+    position =
+      fitsBelow || !fitsAbove
+        ? { top: button.bottom + GAP, right }
+        : { bottom: window.innerHeight - button.top + GAP, right };
+  }
+
   async function open() {
-    opensUpward = false;
     isOpen = true;
     await tick();
-    const menuBottom = menuList?.getBoundingClientRect().bottom ?? 0;
-    const spaceAbove = toggleButton.getBoundingClientRect().top;
-    const menuHeight = menuList?.offsetHeight ?? 0;
-    opensUpward = menuBottom > window.innerHeight && spaceAbove > menuHeight;
+    placeMenu();
     focusItem(0);
   }
+
+  // While open, keep the menu next to its button when anything scrolls or the window resizes.
+  $effect(() => {
+    if (!isOpen) return;
+    const follow = () => placeMenu();
+    window.addEventListener('scroll', follow, true);
+    window.addEventListener('resize', follow);
+    return () => {
+      window.removeEventListener('scroll', follow, true);
+      window.removeEventListener('resize', follow);
+    };
+  });
 
   function close({ returnFocus }: { returnFocus: boolean }) {
     isOpen = false;
@@ -94,7 +118,9 @@
   {#if isOpen}
     <ul
       class="menu"
-      class:upward={opensUpward}
+      style:top={position.top === undefined ? undefined : `${position.top}px`}
+      style:bottom={position.bottom === undefined ? undefined : `${position.bottom}px`}
+      style:right={`${position.right}px`}
       role="menu"
       aria-label={label}
       bind:this={menuList}
@@ -144,24 +170,16 @@
   }
 
   .menu {
-    position: absolute;
-    top: 100%;
-    right: 0;
+    position: fixed;
     z-index: 10;
     min-width: 12rem;
-    margin: var(--space-1) 0 0;
+    margin: 0;
     padding: var(--space-1);
     list-style: none;
     border: 1px solid var(--color-border);
     border-radius: var(--radius-medium);
     background: var(--color-surface);
     box-shadow: 0 8px 24px rgb(0 0 0 / 0.15);
-  }
-
-  .menu.upward {
-    top: auto;
-    bottom: 100%;
-    margin: 0 0 var(--space-1);
   }
 
   [role='menuitem'] {
