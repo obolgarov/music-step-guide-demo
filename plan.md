@@ -638,6 +638,7 @@ Each phase ends with working, tested software.
 ### Phase 4: Track page (playback view)
 
 - Load the track and its choreography.
+- Remove the temporary playback test page (`src/features/playback-test/`, its route and nav link).
 - The step reel: step cards with images, the active card highlighted with its description, the
   next card with a countdown, following playback, free scrolling with "Back to
   current step", and song section dividers.

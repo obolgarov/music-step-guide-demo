@@ -9,6 +9,7 @@ components, state and use cases.
 | [track-page/](track-page/)       | The main screen for one track: play it, follow and edit its steps  |
 | [step-catalog/](step-catalog/)   | Browse the dance steps; add and edit your own                      |
 | [playback/](playback/)           | Play a track and follow its playhead, for any kind of track source |
+| [playback-test/](playback-test/) | Temporary manual test page for playback (`#/dev/playback`)         |
 
 Rules:
 

@@ -17,7 +17,9 @@ export const TIME_POLL_INTERVAL_MS = 100;
 
 /** Plays a YouTube video through YouTube's embedded IFrame player. */
 export class YouTubePlayer implements MediaPlayer {
+  /** Set only once YouTube reports the player is ready: before that, its methods don't exist. */
   private player: YouTubeApiPlayer | undefined;
+  private isDestroyed = false;
   private status: PlaybackStatus = { kind: 'loading' };
   private timePollTimer: ReturnType<typeof setInterval> | undefined;
   private readonly statusListeners = new ListenerSet<PlaybackStatus>();
@@ -43,14 +45,19 @@ export class YouTubePlayer implements MediaPlayer {
     container.append(replacedByIframe);
 
     await new Promise<void>((resolve) => {
-      this.player = new api.Player(replacedByIframe, {
+      const createdPlayer = new api.Player(replacedByIframe, {
         videoId: source.videoId,
         width: '100%',
         height: '100%',
         playerVars: { playsinline: 1, rel: 0 },
         events: {
           onReady: () => {
-            this.setStatus({ kind: 'paused' });
+            if (this.isDestroyed) {
+              createdPlayer.destroy(); // removed from the page while it was still loading
+            } else {
+              this.player = createdPlayer;
+              this.setStatus({ kind: 'paused' });
+            }
             resolve();
           },
           onStateChange: (event) => this.handleYouTubeState(event.data),
@@ -72,7 +79,8 @@ export class YouTubePlayer implements MediaPlayer {
   }
 
   seekTo(time: Seconds): void {
-    this.player?.seekTo(time, true);
+    if (!this.player) return;
+    this.player.seekTo(time, true);
     this.timeListeners.notify(time);
   }
 
@@ -90,6 +98,7 @@ export class YouTubePlayer implements MediaPlayer {
   }
 
   destroy(): void {
+    this.isDestroyed = true;
     this.stopTimePolling();
     this.statusListeners.clear();
     this.timeListeners.clear();

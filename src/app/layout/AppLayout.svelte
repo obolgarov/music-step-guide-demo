@@ -7,6 +7,7 @@
   const navigationLinks = [
     { path: '/', label: 'Tracks' },
     { path: '/catalog', label: 'Step catalog' },
+    { path: '/dev/playback', label: 'Playback test' }, // temporary
   ];
 </script>
 

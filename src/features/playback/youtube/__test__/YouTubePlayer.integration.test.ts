@@ -46,6 +46,32 @@ describe('YouTubePlayer (against a stub of the YouTube IFrame API)', () => {
     expect(statuses.at(-1)).toEqual({ kind: 'paused' });
   });
 
+  it('ignores play, pause and seek until YouTube reports the player is ready', async () => {
+    const { api, players } = createYouTubeApiStub();
+    const player = new YouTubePlayer(() => Promise.resolve(api));
+    void player.mount(document.createElement('div'), source);
+    await vi.waitFor(() => expect(players).toHaveLength(1));
+
+    player.play();
+    player.pause();
+    player.seekTo(seconds(5));
+
+    expect(players[0]?.calls).toEqual([]);
+  });
+
+  it('destroys the YouTube player once ready if it was removed while loading', async () => {
+    const { api, players } = createYouTubeApiStub();
+    const player = new YouTubePlayer(() => Promise.resolve(api));
+    const mounted = player.mount(document.createElement('div'), source);
+    await vi.waitFor(() => expect(players).toHaveLength(1));
+
+    player.destroy();
+    players[0]?.becomeReady();
+    await mounted;
+
+    expect(players[0]?.calls).toEqual(['destroy']);
+  });
+
   it('passes play, pause and seek on to YouTube', async () => {
     const { player, stub } = await mountReadyPlayer();
 
