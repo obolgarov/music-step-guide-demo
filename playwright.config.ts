@@ -21,7 +21,7 @@ export default defineConfig({
     { name: 'mobile', use: { ...devices['Pixel 7'] } },
   ],
   webServer: {
-    command: `npm run build && npm run preview -- --port ${port} --strictPort`,
+    command: `pnpm build && pnpm preview --port ${port} --strictPort`,
     port,
     reuseExistingServer: !process.env.CI,
   },

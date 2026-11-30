@@ -3,4 +3,4 @@ dist/
 coverage/
 test-results/
 playwright-report/
-package-lock.json
+pnpm-lock.yaml

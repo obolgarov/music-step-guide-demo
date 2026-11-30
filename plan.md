@@ -44,6 +44,7 @@ edited in place, and are saved in the browser.
 | UI framework      | **Svelte 5** (runes)                                                        | Lightweight and fast to render; very readable components                                            |
 | Language          | **TypeScript** (strict)                                                     | Models the domain explicitly and makes refactoring safe                                             |
 | Build             | **Vite**                                                                    | Fast; outputs a static build                                                                        |
+| Package manager   | **pnpm** (version pinned in `package.json` → `packageManager`)              | Fast, disk-efficient, strict about undeclared dependencies; one lockfile (`pnpm-lock.yaml`)         |
 | Routing           | Small **hash router** (`svelte-spa-router` or ~50 lines of our own)         | Works on any static host without rewrite rules                                                      |
 | Styling           | Plain CSS with **custom properties** + Svelte's per-component scoped styles | No extra dependency; easy to read                                                                   |
 | Persistence       | Repository interfaces; **localStorage** is the first storage backend        | More backends (e.g. IndexedDB for files) can be added next to it, each feature using whichever fits |
@@ -533,12 +534,13 @@ Each phase ends with working, tested software.
 
 ### Phase 0: Project setup
 
-- Scaffold Vite + Svelte 5 + TypeScript (strict). Set up ESLint, Prettier, Vitest, Testing
-  Library and Playwright.
+- Scaffold Vite + Svelte 5 + TypeScript (strict) using **pnpm**, with the pnpm version pinned in
+  `package.json`. Set up ESLint, Prettier, Vitest, Testing Library and Playwright.
 - Create the folder structure above with an ESLint rule for slice boundaries.
 - Add design tokens and a base layout with breakpoints.
 - Add a hash router with placeholder pages.
-- Set up CI (GitHub Actions): lint, type-check, unit tests, build.
+- Set up CI (GitHub Actions, using `pnpm install --frozen-lockfile`): lint, type-check, unit
+  tests, build, end-to-end tests.
 - Write a README covering how to run the app, the architecture overview, and how to add a
   feature.
 
@@ -600,7 +602,8 @@ Each phase ends with working, tested software.
 - Empty states and error states (invalid link, video not embeddable, storage full).
 - Playwright end-to-end flows at desktop and mobile sizes.
 - Production build and deployment to a static host (GitHub Pages, Netlify or Cloudflare Pages),
-  including the base path setting.
+  including the base path setting. The host's build settings must use pnpm (`pnpm install` and
+  `pnpm build`).
 
 ### Later phases (roughly in priority order)
 

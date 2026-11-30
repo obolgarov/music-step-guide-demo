@@ -8,34 +8,36 @@ See [plan.md](plan.md) for the full development plan, domain model and UX design
 
 ## Getting started
 
-Requires Node 22 (see `.nvmrc`).
+Requires Node 22 (see `.nvmrc`) and [pnpm](https://pnpm.io). The pnpm version is pinned in
+`package.json` (`packageManager`); with Corepack you can run `corepack enable` to use it
+automatically. Use pnpm for every command; `npm` and `yarn` would ignore the lockfile.
 
 ```sh
-npm install
-npx playwright install chromium   # once, for end-to-end tests
-npm run dev                       # http://localhost:5173
+pnpm install
+pnpm exec playwright install chromium   # once, for end-to-end tests
+pnpm dev                                # http://localhost:5173
 ```
 
-| Command            | What it does                                            |
-| ------------------ | ------------------------------------------------------- |
-| `npm run dev`      | Start the development server                            |
-| `npm run build`    | Build the static site into `dist/`                      |
-| `npm run preview`  | Serve the production build locally                      |
-| `npm run check`    | Type-check TypeScript and Svelte files                  |
-| `npm run lint`     | ESLint (including architecture rules) and Prettier      |
-| `npm run format`   | Format all files with Prettier                          |
-| `npm test`         | Unit and component tests (Vitest)                       |
-| `npm run test:e2e` | End-to-end tests (Playwright, desktop and mobile sizes) |
+| Command         | What it does                                            |
+| --------------- | ------------------------------------------------------- |
+| `pnpm dev`      | Start the development server                            |
+| `pnpm build`    | Build the static site into `dist/`                      |
+| `pnpm preview`  | Serve the production build locally                      |
+| `pnpm check`    | Type-check TypeScript and Svelte files                  |
+| `pnpm lint`     | ESLint (including architecture rules) and Prettier      |
+| `pnpm format`   | Format all files with Prettier                          |
+| `pnpm test`     | Unit and component tests (Vitest)                       |
+| `pnpm test:e2e` | End-to-end tests (Playwright, desktop and mobile sizes) |
 
 ## Deploying
 
-`npm run build` produces a fully static site in `dist/`. Upload it to any static host. Asset paths
+`pnpm build` produces a fully static site in `dist/`. Upload it to any static host. Asset paths
 are relative and routing uses the URL hash (`#/catalog`), so it works from any folder and needs
 no server rewrite rules.
 
 ## Tech stack
 
-Svelte 5 (runes), TypeScript (strict), Vite, plain CSS with design tokens, Vitest with Testing
+Svelte 5 (runes), TypeScript (strict), Vite, pnpm, plain CSS with design tokens, Vitest with Testing
 Library, Playwright, ESLint and Prettier.
 
 ## Architecture
