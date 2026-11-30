@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { matchRoute } from './matchRoute';
+import { matchRoute } from '../matchRoute';
 
 const routes = [
   { pattern: '/', name: 'library' },

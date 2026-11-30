@@ -212,7 +212,7 @@ src/
   domain/                       # pure TypeScript domain model, shared by all slices
     media/                      # TrackSource, Track
     catalog/                    # DanceStep, ImageSource
-    choreography/               # Choreography, StepPlacement, SongSection (+ tests next to them)
+    choreography/               # Choreography, StepPlacement, SongSection (tests in __test__/)
     shared/                     # Seconds, ids, formatTime()
 
   features/
@@ -625,9 +625,25 @@ Each phase ends with working, tested software.
 
 ## 7. Testing strategy
 
+**Where tests live:** unit and component tests go in a `__test__/` folder next to the source
+files they test, named after the file they test:
+
+```
+src/domain/choreography/
+  Choreography.ts
+  SongSection.ts
+  __test__/
+    Choreography.test.ts
+    SongSection.test.ts
+```
+
+This keeps tests inside their vertical slice (they move and get deleted together with the code)
+while keeping the source folders uncluttered. End-to-end tests live in the top-level `e2e/`
+folder, because they test the whole app rather than one file.
+
 - **Domain** (most tests): `Choreography` invariants, finding the active and next step, song
   section overlap rules, link parsing, storage migrations.
-- **Components:** the current/next step update as a fake player's time advances; ⋯ menus open the
+- **Components:** the step reel's active and next card update as a fake player's time advances; ⋯ menus open the
   right editor; the editors validate their input.
 - **End to end** (Playwright, desktop and mobile): add a YouTube link, then place steps, then
   reload and check they persisted; override a built-in track and reset it; add a song section and jump
@@ -646,7 +662,8 @@ Each phase ends with working, tested software.
 - Keep domain logic out of Svelte components. Components call use-case functions or state
   methods from their slice.
 - Avoid `any`. Use discriminated unions for anything that has variants.
-- Put tests next to the code they test (`choreography.test.ts`).
+- Put unit and component tests in a `__test__/` folder next to the code they test
+  (`choreography/__test__/Choreography.test.ts`). See section 7.
 - Write comments that explain _why_, not _what_.
 - Record significant decisions as short notes in `docs/decisions/` (e.g. "time is always
   seconds", "overrides are saved as a whole copy").

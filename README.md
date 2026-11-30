@@ -68,7 +68,8 @@ Rules (enforced by ESLint where possible):
 1. Create `src/features/<feature-name>/` with its components and state (`*.svelte.ts`).
 2. Export only what other code needs from `src/features/<feature-name>/index.ts`.
 3. If the feature adds a page, add a route in `src/app/routes.ts`.
-4. Put domain rules in `src/domain/`, with tests next to them.
+4. Put domain rules in `src/domain/`. Put unit and component tests in a `__test__/` folder next to
+   the files they test (e.g. `src/app/router/__test__/matchRoute.test.ts`).
 5. Add new domain terms to the glossary.
 
 ### Styling

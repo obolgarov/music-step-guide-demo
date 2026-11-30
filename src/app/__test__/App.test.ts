@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/svelte';
 import { afterEach, describe, expect, it } from 'vitest';
-import App from './App.svelte';
+import App from '../App.svelte';
 
 function goTo(hash: string) {
   window.location.hash = hash;
