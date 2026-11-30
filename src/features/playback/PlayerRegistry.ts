@@ -1,5 +1,5 @@
 import type { TrackSource } from '@/domain/media';
-import type { MediaPlayer, TrackSourceAdapter } from './MediaPlayer';
+import type { MediaPlayer, TrackLookupResult, TrackSourceAdapter } from './MediaPlayer';
 import { youTubeAdapter } from './youtube/youTubeAdapter';
 
 /**
@@ -18,10 +18,18 @@ export class PlayerRegistry {
     return undefined;
   }
 
+  lookUpTrack(source: TrackSource): Promise<TrackLookupResult> {
+    return this.adapterFor(source).lookUpTrack(source);
+  }
+
   createPlayer(source: TrackSource): MediaPlayer {
+    return this.adapterFor(source).createPlayer();
+  }
+
+  private adapterFor(source: TrackSource): TrackSourceAdapter {
     const adapter = this.adapters.find((candidate) => candidate.kind === source.kind);
     if (!adapter) throw new Error(`No player for track source kind "${source.kind}"`);
-    return adapter.createPlayer();
+    return adapter;
   }
 }
 

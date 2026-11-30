@@ -12,6 +12,7 @@ describe('PlayerRegistry', () => {
     const neverMatches: TrackSourceAdapter = {
       kind: 'youtube',
       parseLink: () => undefined,
+      lookUpTrack: async () => ({ kind: 'unknown' }),
       createPlayer: () => new FakeMediaPlayer(),
     };
     const registry = new PlayerRegistry([neverMatches, youTubeAdapter]);
@@ -29,6 +30,22 @@ describe('PlayerRegistry', () => {
   it('creates the player for a track source kind', () => {
     const player = createPlayerRegistry().createPlayer({ kind: 'youtube', videoId: 'abc' });
     expect(player).toBeInstanceOf(YouTubePlayer);
+  });
+
+  it('looks up a track source with the adapter for its kind', async () => {
+    const registry = new PlayerRegistry([
+      {
+        kind: 'youtube',
+        parseLink: () => undefined,
+        lookUpTrack: async () => ({ kind: 'found', title: 'Song' }),
+        createPlayer: () => new FakeMediaPlayer(),
+      },
+    ]);
+
+    expect(await registry.lookUpTrack({ kind: 'youtube', videoId: 'abc' })).toEqual({
+      kind: 'found',
+      title: 'Song',
+    });
   });
 
   it('fails clearly when no adapter supports a kind', () => {

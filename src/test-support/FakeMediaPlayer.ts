@@ -10,6 +10,7 @@ import {
   PlayerRegistry,
   type MediaPlayer,
   type PlaybackStatus,
+  type TrackLookupResult,
   type Unsubscribe,
 } from '@/features/playback';
 
@@ -88,10 +89,14 @@ export class FakeMediaPlayer implements MediaPlayer {
 }
 
 /**
- * A player registry that recognises real YouTube links but creates FakeMediaPlayers.
- * `players` lists every player it created, so a test can control the one a component uses.
+ * A player registry that recognises real YouTube links but creates FakeMediaPlayers and never
+ * contacts YouTube. `players` lists every player it created, so a test can control the one a
+ * component uses. By default a lookup finds every video, titled "Video <id>"; pass `lookUpTrack`
+ * to simulate other answers.
  */
-export function createFakePlayerRegistry(): {
+export function createFakePlayerRegistry(
+  options: { lookUpTrack?: (source: TrackSource) => Promise<TrackLookupResult> } = {},
+): {
   playerRegistry: PlayerRegistry;
   players: FakeMediaPlayer[];
 } {
@@ -100,6 +105,9 @@ export function createFakePlayerRegistry(): {
     {
       kind: 'youtube',
       parseLink: parseYouTubeLink,
+      lookUpTrack:
+        options.lookUpTrack ??
+        (async (source) => ({ kind: 'found', title: `Video ${source.videoId}` })),
       createPlayer: () => {
         const player = new FakeMediaPlayer();
         players.push(player);

@@ -19,6 +19,7 @@
   --color-accent: #5b4bdb;
   --color-accent-text: #ffffff;
   --color-focus-ring: #5b4bdb;
+  --color-danger: #c62828;
 
   /* Spacing scale */
   --space-1: 0.25rem;
@@ -54,5 +55,6 @@
     --color-accent: #8d80ff;
     --color-accent-text: #121218;
     --color-focus-ring: #8d80ff;
+    --color-danger: #ff8a80;
   }
 }

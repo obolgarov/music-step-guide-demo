@@ -57,6 +57,14 @@ describe('ChoreographyRepository', () => {
     expect(await repository.hasOverride(userTrackId)).toBe(false);
   });
 
+  it('deletes a saved choreography', async () => {
+    await repository.saveChoreography(Choreography.empty(userTrackId).addStep({ at: seconds(2) }));
+
+    await repository.deleteChoreography(userTrackId);
+
+    expect((await repository.getChoreography(userTrackId)).steps).toEqual([]);
+  });
+
   it('refuses to reset a track that has no default', async () => {
     await expect(repository.resetToDefault(userTrackId)).rejects.toThrow();
   });

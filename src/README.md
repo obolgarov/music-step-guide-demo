@@ -10,6 +10,7 @@ does, and everything they share is split into a small number of supporting areas
 | [domain/](domain/)                 | The domain model in plain TypeScript: tracks, dance steps, choreography |
 | [infrastructure/](infrastructure/) | Storage backends, repositories, and loading of built-in data            |
 | [built-in/](built-in/)             | Static data files for everything that ships with the app                |
+| [shared/](shared/)                 | Generic UI components used by several features                          |
 | [test-support/](test-support/)     | Helpers shared by tests                                                 |
 
 Dependencies point one way: `app` → `features` → `domain` / `infrastructure` → `domain`. The

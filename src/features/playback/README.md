@@ -13,14 +13,16 @@ loading message while it starts and a readable message if it can't play.
 - Depends on: [domain/media](../../domain/media/) (`TrackSource`) and
   [domain/shared](../../domain/shared/) (`Seconds`).
 - Used by: [app/dependencies.ts](../../app/dependencies.ts), which creates the
-  `PlayerRegistry`, and [test-support/](../../test-support/) for the fake player. No page shows a
-  player yet.
+  `PlayerRegistry`; the [track library](../track-library/) (recognising and looking up links);
+  the temporary [playback test page](../playback-test/); and [test-support/](../../test-support/)
+  for the fake player.
 
 ## Public API
 
 - `PlayerRegistry` / `createPlayerRegistry()`: the supported kinds of track source.
-  `parseLink(link)` turns a pasted link into a `TrackSource`; `createPlayer(source)` creates the
-  right `MediaPlayer`. Pages get it as `useDependencies().playerRegistry`.
+  `parseLink(link)` turns a pasted link into a `TrackSource`; `lookUpTrack(source)` checks it can
+  be played and finds its title (`TrackLookupResult`); `createPlayer(source)` creates the right
+  `MediaPlayer`. Pages get it as `useDependencies().playerRegistry`.
 - `Playback`: reactive playback state for one track (`status`, `currentTime`, `duration`,
   `isPlaying`) with `play()`, `pause()`, `togglePlay()` and `seekTo()`. Create it with
   `new Playback(playerRegistry.createPlayer(source), source)`.
@@ -32,7 +34,7 @@ loading message while it starts and a readable message if it can't play.
 ## Main files
 
 - `MediaPlayer.ts`: the `MediaPlayer` interface every player implements, and `TrackSourceAdapter`
-  (link parser + player factory for one kind of track source).
+  (link parser, track lookup and player factory for one kind of track source).
 - `PlayerRegistry.ts`: the list of adapters. Supporting a new kind of track source means writing
   an adapter and adding it in `createPlayerRegistry()`.
 - `Playback.svelte.ts`, `PlayerHost.svelte`: the UI-facing state and component.

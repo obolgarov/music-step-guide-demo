@@ -9,4 +9,5 @@ Helpers shared by tests. Not part of the app build.
 - `FakeMediaPlayer.ts`: a `MediaPlayer` that plays nothing and lets the test control time
   (`advanceTo`), errors (`fail`) and the end (`end`). `createFakePlayerRegistry()` recognises real
   YouTube links but creates fake players, and lists them so a test can control the one a component
-  uses. `createTestDependencies()` uses it by default, so tests never load YouTube.
+  uses. Its track lookup finds every video (titled "Video <id>") unless the test passes its own
+  `lookUpTrack`. `createTestDependencies()` uses it by default, so tests never contact YouTube.

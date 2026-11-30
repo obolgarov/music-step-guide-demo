@@ -29,10 +29,20 @@ export interface MediaPlayer {
   destroy(): void;
 }
 
+/** What looking up a track source found out, before the track is added. */
+export type TrackLookupResult =
+  | { kind: 'found'; title: string }
+  /** The source exists but can't be played in the app, or doesn't exist. */
+  | { kind: 'unavailable'; reason: string }
+  /** The lookup itself failed (e.g. offline). The track may still be fine. */
+  | { kind: 'unknown' };
+
 /** Everything the app needs to support one kind of track source. */
 export interface TrackSourceAdapter {
   kind: TrackSource['kind'];
   /** Recognises a link the user pasted, e.g. a YouTube URL. Returns undefined if it isn't one. */
   parseLink(link: string): TrackSource | undefined;
+  /** Checks that a source can be played, and finds its title. */
+  lookUpTrack(source: TrackSource): Promise<TrackLookupResult>;
   createPlayer(): MediaPlayer;
 }

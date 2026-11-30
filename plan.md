@@ -10,7 +10,10 @@ edited in place, and are saved in the browser.
 
 ### v1 goals
 
-- Pick a **built-in track** from a library, or **add your own YouTube link** (saved in localStorage).
+- Pick a track from **your track list**, or **add your own YouTube link** (saved in localStorage).
+  **Built-in tracks are defaults that are already in every track list**, as if the user had added
+  them: they use the same terminology, screens and features as added tracks (they can be renamed,
+  and their choreography edited), except that **built-in tracks can't be deleted**.
 - While a track plays, a scrolling **step reel** shows the steps as cards with images and names.
   It follows playback, highlights the active step (with its description), and shows previous and
   upcoming steps so the user can find a spot in the song by the move they just did.
@@ -69,32 +72,32 @@ These words mean the same thing in conversation, in the UI, and in the code. New
 them, and a new concept should be added here before it is used in code. The glossary will also be
 copied into the README.
 
-| Term                     | Code name                             | Meaning                                                                                                                                                                                                                   |
-| ------------------------ | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Track**                | `Track`                               | A piece of music (or video with music) that a choreography is made for. It is either built in or added by the user.                                                                                                       |
-| **Track source**         | `TrackSource`                         | Where a track's media comes from and how to play it: a YouTube video in v1; later a file URL, an uploaded file, or Spotify. (Not called `MediaSource`, to avoid confusion with the browser's built-in `MediaSource` API.) |
-| **Built-in / user**      | `origin`                              | Whether something ships with the app as a static file in `src/built-in/` (read-only, but a built-in track's choreography can be overridden) or was created by the user and saved in the browser.                          |
-| **Default choreography** | `src/built-in/choreographies/`        | The built-in choreography for a built-in track. It is shown unless the user has an override.                                                                                                                              |
-| **Dance step**           | `DanceStep`                           | An entry in the step catalog: a move with a name, an image and a description. It is not tied to any track.                                                                                                                |
-| **Step catalog**         | `catalog`                             | The collection of all dance steps, built-in and user-added.                                                                                                                                                               |
-| **Step image**           | `ImageSource`                         | Where a dance step's image comes from: an image link in v1, an uploaded file later. Internal to the step catalog.                                                                                                         |
-| **Step placement**       | `StepPlacement`                       | A point in a track where a step starts ("Turn at 0:18"), usually with a dance step chosen. The same dance step can be placed many times.                                                                                  |
-| **Unnamed step**         | `StepPlacement` without `danceStepId` | A step placement with no dance step chosen: just a marked point in the track. Its time is shown as its title.                                                                                                             |
-| **Song section**         | `SongSection`                         | A named part of the song's structure with a start and end time: Intro, Verse 1, Chorus… It describes the music, not the dance.                                                                                            |
-| **Choreography**         | `Choreography`                        | Everything planned for one track: its step placements and its song sections. There is one per track.                                                                                                                      |
-| **Override**             | (stored by `ChoreographyRepository`)  | The user's edited copy of a built-in track's choreography. "Reset to default" deletes it.                                                                                                                                 |
-| **Active step**          | `activeStepAt(time)`                  | The most recently started step placement: the last one at or before the current time. Steps have no duration, so this does not mean the step is still being danced.                                                       |
-| **Next step**            | `nextStepAfter(time)`                 | The upcoming step placement, shown with a countdown.                                                                                                                                                                      |
-| **Step reel**            | `StepReel`                            | The scrolling sequence of step cards on the track page. It follows playback and is used to browse and jump.                                                                                                               |
-| **Step card**            | `StepCard`                            | One step placement shown in the step reel: the dance step's image, name and time. It is styled as past, active or upcoming.                                                                                               |
-| **Playhead**             | `currentTime`                         | The current playback position in the track.                                                                                                                                                                               |
-| **Track page**           | `features/track-page`                 | The main screen for one track: it plays the track, shows the active and next step, and allows editing steps and song sections.                                                                                            |
-| **App layout**           | `AppLayout`                           | The frame around every page: the app header, main navigation, and the area the current page renders into. Each page arranges its own content inside it.                                                                   |
-| **Media player**         | `MediaPlayer`                         | The interface for playing, pausing and seeking any track source. Each kind of track source has its own implementation (adapter).                                                                                          |
-| **Playback**             | `Playback`                            | The playback of one track as reactive state for the UI: status, playhead (`currentTime`), duration, and play/pause/seek. Works the same for every kind of track source.                                                   |
-| **Player registry**      | `PlayerRegistry`                      | The supported kinds of track source: recognises pasted links and creates the right media player for a track source.                                                                                                       |
-| **Seconds**              | `Seconds`                             | The only unit of time in the domain. Every time value is stored in seconds.                                                                                                                                               |
-| **Beat grid** (later)    | `BeatGrid`                            | A track's optional BPM, first-beat offset and beats per bar. Used only to snap and label times while editing.                                                                                                             |
+| Term                     | Code name                             | Meaning                                                                                                                                                                                                                                                                                                                                                                               |
+| ------------------------ | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Track**                | `Track`                               | A piece of music (or video with music) that a choreography is made for. It is either built in or added by the user.                                                                                                                                                                                                                                                                   |
+| **Track source**         | `TrackSource`                         | Where a track's media comes from and how to play it: a YouTube video in v1; later a file URL, an uploaded file, or Spotify. (Not called `MediaSource`, to avoid confusion with the browser's built-in `MediaSource` API.)                                                                                                                                                             |
+| **Built-in / user**      | `origin`                              | Whether something ships with the app (static files in `src/built-in/`) or was created by the user and saved in the browser. Built-in tracks are defaults already in every user's track list and behave like added tracks (rename, edit the choreography), except that they can't be deleted. The built-in files never change: the user's changes are saved separately in the browser. |
+| **Default choreography** | `src/built-in/choreographies/`        | The built-in choreography for a built-in track. It is shown unless the user has an override.                                                                                                                                                                                                                                                                                          |
+| **Dance step**           | `DanceStep`                           | An entry in the step catalog: a move with a name, an image and a description. It is not tied to any track.                                                                                                                                                                                                                                                                            |
+| **Step catalog**         | `catalog`                             | The collection of all dance steps, built-in and user-added.                                                                                                                                                                                                                                                                                                                           |
+| **Step image**           | `ImageSource`                         | Where a dance step's image comes from: an image link in v1, an uploaded file later. Internal to the step catalog.                                                                                                                                                                                                                                                                     |
+| **Step placement**       | `StepPlacement`                       | A point in a track where a step starts ("Turn at 0:18"), usually with a dance step chosen. The same dance step can be placed many times.                                                                                                                                                                                                                                              |
+| **Unnamed step**         | `StepPlacement` without `danceStepId` | A step placement with no dance step chosen: just a marked point in the track. Its time is shown as its title.                                                                                                                                                                                                                                                                         |
+| **Song section**         | `SongSection`                         | A named part of the song's structure with a start and end time: Intro, Verse 1, Chorus… It describes the music, not the dance.                                                                                                                                                                                                                                                        |
+| **Choreography**         | `Choreography`                        | Everything planned for one track: its step placements and its song sections. There is one per track.                                                                                                                                                                                                                                                                                  |
+| **Override**             | (stored by `ChoreographyRepository`)  | The user's edited copy of a built-in track's choreography. "Reset to default" deletes it.                                                                                                                                                                                                                                                                                             |
+| **Active step**          | `activeStepAt(time)`                  | The most recently started step placement: the last one at or before the current time. Steps have no duration, so this does not mean the step is still being danced.                                                                                                                                                                                                                   |
+| **Next step**            | `nextStepAfter(time)`                 | The upcoming step placement, shown with a countdown.                                                                                                                                                                                                                                                                                                                                  |
+| **Step reel**            | `StepReel`                            | The scrolling sequence of step cards on the track page. It follows playback and is used to browse and jump.                                                                                                                                                                                                                                                                           |
+| **Step card**            | `StepCard`                            | One step placement shown in the step reel: the dance step's image, name and time. It is styled as past, active or upcoming.                                                                                                                                                                                                                                                           |
+| **Playhead**             | `currentTime`                         | The current playback position in the track.                                                                                                                                                                                                                                                                                                                                           |
+| **Track page**           | `features/track-page`                 | The main screen for one track: it plays the track, shows the active and next step, and allows editing steps and song sections.                                                                                                                                                                                                                                                        |
+| **App layout**           | `AppLayout`                           | The frame around every page: the app header, main navigation, and the area the current page renders into. Each page arranges its own content inside it.                                                                                                                                                                                                                               |
+| **Media player**         | `MediaPlayer`                         | The interface for playing, pausing and seeking any track source. Each kind of track source has its own implementation (adapter).                                                                                                                                                                                                                                                      |
+| **Playback**             | `Playback`                            | The playback of one track as reactive state for the UI: status, playhead (`currentTime`), duration, and play/pause/seek. Works the same for every kind of track source.                                                                                                                                                                                                               |
+| **Player registry**      | `PlayerRegistry`                      | The supported kinds of track source: recognises pasted links and creates the right media player for a track source.                                                                                                                                                                                                                                                                   |
+| **Seconds**              | `Seconds`                             | The only unit of time in the domain. Every time value is stored in seconds.                                                                                                                                                                                                                                                                                                           |
+| **Beat grid** (later)    | `BeatGrid`                            | A track's optional BPM, first-beat offset and beats per bar. Used only to snap and label times while editing.                                                                                                                                                                                                                                                                         |
 
 ### 3.1 Media: what can be played
 
@@ -221,7 +224,7 @@ src/
     shared/                     # Seconds, ids, formatTime()
 
   features/
-    track-library/              # browse built-in and user tracks; add, rename or delete a user track
+    track-library/              # the user's track list (built-in tracks included); add, rename, delete
       TrackLibraryPage.svelte
       AddTrackForm.svelte
       trackLibrary.svelte.ts    # state and use cases
@@ -267,7 +270,7 @@ src/
     built-in/
       builtInData.ts            # loads and checks the files in src/built-in/
     repositories/
-      TrackRepository.ts        # built-in tracks + user tracks (from a KeyValueStore)
+      TrackRepository.ts        # the track list: built-in tracks (+ saved new titles) + added tracks
       DanceStepRepository.ts    # built-in steps + user steps (from a KeyValueStore)
       ChoreographyRepository.ts # built-in defaults + user overrides (from a KeyValueStore)
 
@@ -313,8 +316,14 @@ type PlaybackStatus =
 interface TrackSourceAdapter {
   kind: TrackSource['kind'];
   parseLink(link: string): TrackSource | undefined; // e.g. a youtube.com or youtu.be URL
+  lookUpTrack(source: TrackSource): Promise<TrackLookupResult>; // playable? and its title
   createPlayer(): MediaPlayer;
 }
+
+type TrackLookupResult =
+  | { kind: 'found'; title: string }
+  | { kind: 'unavailable'; reason: string } // doesn't exist, or can't be embedded
+  | { kind: 'unknown' }; // the lookup failed (e.g. offline); the user can still add it
 ```
 
 - `PlayerRegistry` holds the adapters. "Add a link" asks each adapter to parse the input, and the
@@ -356,7 +365,8 @@ How it fits together:
 localStorage details for v1:
 
 - One key per kind of data, all with the prefix `music-step-guide.`:
-  `userTracks`, `userDanceSteps`, `choreography.<trackId>`, and `schemaVersion`.
+  `userTracks`, `builtInTrackTitles` (new titles the user gave built-in tracks), `userDanceSteps`,
+  `choreography.<trackId>`, and `schemaVersion`.
 - At startup, `migrateToCurrentSchema` reads the stored `schemaVersion` and runs any pending
   migrations, so the data format can change safely between releases. Migrations work through the
   `KeyValueStore` interface, so the same migrations run on every backend.
@@ -415,13 +425,13 @@ they are used.
 There is no separate edit mode. The track page always shows the playback view, and
 editing is reached through small, unobtrusive **⋯ action menus** wherever they make sense:
 
-| Where                        | Menu items                                                                                  |
-| ---------------------------- | ------------------------------------------------------------------------------------------- |
-| A step card in the step reel | **Jump here**, **Edit this step**, **Move to current time**, **Add step after**, **Delete** |
-| Step reel header             | **+ Add step at 0:42** (at the playhead)                                                    |
-| A song section chip          | **Jump here**, **Rename / edit times**, **Set start to current time**, **Delete**           |
-| Song section strip           | **+ Add song section here**                                                                 |
-| Track header                 | **Reset to default** (built-in tracks with an override), **Rename / delete** (user tracks)  |
+| Where                        | Menu items                                                                                          |
+| ---------------------------- | --------------------------------------------------------------------------------------------------- |
+| A step card in the step reel | **Jump here**, **Edit this step**, **Move to current time**, **Add step after**, **Delete**         |
+| Step reel header             | **+ Add step at 0:42** (at the playhead)                                                            |
+| A song section chip          | **Jump here**, **Rename / edit times**, **Set start to current time**, **Delete**                   |
+| Song section strip           | **+ Add song section here**                                                                         |
+| Track header                 | **Rename**, **Reset to default** (built-in tracks with an override), **Delete** (added tracks only) |
 
 Tapping or clicking a step card itself (not its ⋯ menu) jumps to that step. Jumping is the most
 common action, so it needs no menu.
@@ -572,9 +582,13 @@ not confuse the song's structure with the dance steps:
 
 ### 5.6 Other screens
 
-- **Track library** (`#/`): cards for built-in and user tracks, plus an "Add YouTube link" form
-  that validates the link and fetches the title through YouTube's oEmbed endpoint, with manual
-  entry as a fallback.
+- **Track library** (`#/`): an "Add a YouTube link" form, then "Your tracks": one list of track
+  cards, starting with the built-in tracks (as if they had been added first) followed by added
+  tracks. The form recognises the link as it's pasted and looks the video up through YouTube's
+  oEmbed endpoint: a missing or non-embeddable video is refused with the reason, a playable one
+  gets its title filled in (editable), and if the lookup fails the user types a title. Every card
+  has a "⋯" menu to rename the track (in the card); added tracks can also be deleted (with
+  confirmation, which also deletes the track's choreography). Built-in tracks can't be deleted.
 - **Step catalog** (`#/catalog`): a searchable grid of steps. User steps can be added, edited and
   deleted (name, description, image URL with a preview). Built-in steps are read-only.
 
@@ -632,8 +646,11 @@ Each phase ends with working, tested software.
 
 ### Phase 3: Track library
 
-- List built-in and user tracks. Add a YouTube link (validate it, fetch the title, save it).
-  Rename and delete user tracks.
+- One track list, built-in tracks first as if already added. Add a YouTube link (validate it,
+  fetch the title, save it). Rename any track (a built-in track's new title is saved in the
+  browser); delete added tracks, which also deletes their choreography. Built-in tracks can't be
+  deleted.
+- The shared `ActionMenu` ("⋯" menu) in `src/shared/ui/`, first needed here.
 
 ### Phase 4: Track page (playback view)
 
@@ -648,7 +665,7 @@ Each phase ends with working, tested software.
 
 ### Phase 5: Inline step editing
 
-- The `ActionMenu` and `Sheet` UI pieces.
+- The `Sheet` UI piece (the `ActionMenu` already exists from phase 3).
 - Add step here / at the playhead, edit this step, move to current time, delete.
 - The step editor with a step picker, time nudges and a note.
 - Save overrides automatically, and offer "Reset to default" for built-in tracks.

@@ -45,6 +45,11 @@ export class ChoreographyRepository {
     await this.store.remove(storageKey(trackId));
   }
 
+  /** Deletes a track's saved choreography, e.g. when the user removes the track. */
+  async deleteChoreography(trackId: TrackId): Promise<void> {
+    await this.store.remove(storageKey(trackId));
+  }
+
   private async readSaved(trackId: TrackId): Promise<Choreography | undefined> {
     const stored = await this.store.read(storageKey(trackId));
     if (stored === undefined) return undefined;

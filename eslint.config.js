@@ -52,6 +52,24 @@ export default ts.config(
   },
 
   {
+    files: ['src/shared/**/*.{ts,svelte}'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: ['@/domain/**', '@/features/**', '@/infrastructure/**', '@/app/**'],
+              message:
+                'Shared UI is generic: it takes plain props and knows nothing about the domain.',
+            },
+          ],
+        },
+      ],
+    },
+  },
+
+  {
     files: ['src/domain/**/*.ts'],
     rules: {
       'no-restricted-imports': [

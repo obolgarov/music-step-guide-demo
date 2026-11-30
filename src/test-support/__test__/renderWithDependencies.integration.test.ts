@@ -16,7 +16,7 @@ describe('renderWithDependencies', () => {
 
   it('uses fresh in-memory storage, so data added in a test is visible to components', async () => {
     const dependencies = await createTestDependencies();
-    await dependencies.trackRepository.addUserTrack({
+    await dependencies.trackRepository.addTrack({
       title: 'My song',
       source: { kind: 'youtube', videoId: 'abc' },
     });
