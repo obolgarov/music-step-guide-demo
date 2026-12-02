@@ -1,11 +1,11 @@
 import type { DanceStepId } from '@/domain/choreography';
-import type { DanceStepRepository, NewUserDanceStep } from '../data/DanceStepRepository';
+import type { DanceStepDetails, DanceStepRepository } from '../data/DanceStepRepository';
 
-/** Changes the name, description or image of one of the user's dance steps. */
+/** Changes the name, description or image of any dance step in the catalog. */
 export function editDanceStep(
   danceStepRepository: DanceStepRepository,
   danceStepId: DanceStepId,
-  changes: Partial<NewUserDanceStep>,
+  changes: Partial<DanceStepDetails>,
 ): Promise<void> {
-  return danceStepRepository.updateUserDanceStep(danceStepId, changes);
+  return danceStepRepository.updateDanceStep(danceStepId, changes);
 }

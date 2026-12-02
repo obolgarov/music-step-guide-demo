@@ -31,13 +31,16 @@ export async function findDanceStepUsage(
 }
 
 /**
- * Deletes one of the user's dance steps. Its placements in every choreography stay in place as
+ * Deletes a dance step the user added. Its placements in every choreography stay in place as
  * unnamed steps, so no timing work is lost. Built-in dance steps can't be deleted.
  */
 export async function deleteDanceStep(
   dependencies: StepCatalogDependencies,
   danceStepId: DanceStepId,
 ): Promise<void> {
+  const danceStep = await dependencies.danceStepRepository.findDanceStep(danceStepId);
+  if (danceStep?.origin === 'built-in') throw new Error("Built-in dance steps can't be deleted");
+
   const usages = await findDanceStepUsage(dependencies, danceStepId);
   for (const usage of usages) {
     const trackId = trackIdFromMedia(usage.trackId);
@@ -46,5 +49,5 @@ export async function deleteDanceStep(
       choreography.unnameStepsUsing(danceStepId),
     );
   }
-  await dependencies.danceStepRepository.removeUserDanceStep(danceStepId);
+  await dependencies.danceStepRepository.deleteDanceStep(danceStepId);
 }

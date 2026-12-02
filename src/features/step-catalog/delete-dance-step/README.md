@@ -1,6 +1,6 @@
 # step-catalog/delete-dance-step
 
-Deleting one of the user's dance steps without losing any timing work.
+Deleting a dance step the user added without losing any timing work.
 
 - `deleteDanceStep.ts`: `findDanceStepUsage` lists the tracks whose choreographies use a dance
   step (and how many times); `deleteDanceStep` makes those placements unnamed steps in every

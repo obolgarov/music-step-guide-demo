@@ -13,11 +13,22 @@ let dependencies: AppDependencies;
 
 async function renderCatalog() {
   renderWithDependencies(CatalogPage, {}, dependencies);
-  await screen.findByRole('heading', { name: 'Built-in steps' });
+  await screen.findByRole('list', { name: 'Dance steps' });
 }
 
-function section(name: string) {
-  return screen.getByRole('region', { name });
+function stepList() {
+  return screen.getByRole('list', { name: 'Dance steps' });
+}
+
+function stepNames() {
+  return within(stepList())
+    .getAllByRole('article')
+    .map((card) => card.getAttribute('aria-label'));
+}
+
+async function openMenuItem(danceStepName: string, item: string) {
+  await userEvent.click(screen.getByRole('button', { name: `Actions for ${danceStepName}` }));
+  await userEvent.click(screen.getByRole('menuitem', { name: item }));
 }
 
 async function addDanceStep(name: string, imageLink = 'https://example.com/spin.png') {
@@ -35,15 +46,11 @@ describe('CatalogPage', () => {
     dependencies = await createTestDependencies();
   });
 
-  it('shows the built-in dance steps, read-only', async () => {
+  it('lists every dance step in one list, without telling built-in steps apart', async () => {
     await renderCatalog();
 
-    const builtIn = section('Built-in steps');
-    expect(within(builtIn).getByRole('article', { name: 'Grapevine' })).toBeInTheDocument();
-    expect(within(builtIn).queryByRole('button', { name: /^Actions for/ })).not.toBeInTheDocument();
-    expect(
-      within(section('Your steps')).getByText("You haven't added any steps yet."),
-    ).toBeVisible();
+    expect(within(stepList()).getByRole('article', { name: 'Grapevine' })).toBeInTheDocument();
+    expect(screen.queryByText(/built-in/i)).not.toBeInTheDocument();
   });
 
   it('searches names and descriptions', async () => {
@@ -51,10 +58,15 @@ describe('CatalogPage', () => {
 
     await userEvent.type(screen.getByLabelText('Search steps'), 'heel');
 
-    const names = within(section('Built-in steps'))
-      .getAllByRole('article')
-      .map((card) => card.getAttribute('aria-label'));
-    expect(names).toEqual(['Heel Dig']);
+    expect(stepNames()).toEqual(['Heel Dig']);
+  });
+
+  it('says so when no step matches the search', async () => {
+    await renderCatalog();
+
+    await userEvent.type(screen.getByLabelText('Search steps'), 'zzz');
+
+    expect(screen.getByText('No steps match.')).toBeVisible();
   });
 
   it('adds a dance step, with a preview of its image', async () => {
@@ -79,9 +91,8 @@ describe('CatalogPage', () => {
     );
     await userEvent.click(within(editor).getByRole('button', { name: 'Add dance step' }));
 
-    expect(
-      await within(section('Your steps')).findByRole('article', { name: 'Spin' }),
-    ).toBeInTheDocument();
+    expect(await within(stepList()).findByRole('article', { name: 'Spin' })).toBeInTheDocument();
+    expect(stepNames().at(-1)).toBe('Spin');
     expect((await dependencies.danceStepRepository.listDanceSteps()).map((s) => s.name)).toContain(
       'Spin',
     );
@@ -101,8 +112,7 @@ describe('CatalogPage', () => {
     await renderCatalog();
     await addDanceStep('Spin');
 
-    await userEvent.click(screen.getByRole('button', { name: 'Actions for Spin' }));
-    await userEvent.click(screen.getByRole('menuitem', { name: 'Edit' }));
+    await openMenuItem('Spin', 'Edit');
     const editor = screen.getByRole('dialog', { name: 'Edit dance step' });
     expect(within(editor).getByLabelText('Description')).toHaveValue('Turn on the spot.');
     await userEvent.clear(within(editor).getByLabelText('Name'));
@@ -110,23 +120,40 @@ describe('CatalogPage', () => {
     await userEvent.click(within(editor).getByRole('button', { name: 'Save' }));
 
     expect(
-      await within(section('Your steps')).findByRole('article', { name: 'Fast spin' }),
+      await within(stepList()).findByRole('article', { name: 'Fast spin' }),
     ).toBeInTheDocument();
+  });
+
+  it('edits a built-in dance step, which keeps its place but has no delete', async () => {
+    await renderCatalog();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Actions for Grapevine' }));
+    expect(screen.queryByRole('menuitem', { name: 'Delete' })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Edit' }));
+    const editor = screen.getByRole('dialog', { name: 'Edit dance step' });
+    await userEvent.clear(within(editor).getByLabelText('Name'));
+    await userEvent.type(within(editor).getByLabelText('Name'), 'Vine');
+    await userEvent.click(within(editor).getByRole('button', { name: 'Save' }));
+
+    expect(await within(stepList()).findByRole('article', { name: 'Vine' })).toBeInTheDocument();
+    expect(stepNames()[1]).toBe('Vine');
+    expect(await dependencies.danceStepRepository.findDanceStep('grapevine')).toMatchObject({
+      name: 'Vine',
+    });
   });
 
   it('deletes a dance step that is not used anywhere', async () => {
     await renderCatalog();
     await addDanceStep('Spin');
 
-    await userEvent.click(screen.getByRole('button', { name: 'Actions for Spin' }));
-    await userEvent.click(screen.getByRole('menuitem', { name: 'Delete' }));
+    await openMenuItem('Spin', 'Delete');
     const confirmation = await screen.findByRole('dialog', { name: 'Delete “Spin”?' });
     expect(within(confirmation).getByText("It isn't used in any track.")).toBeVisible();
     await userEvent.click(within(confirmation).getByRole('button', { name: 'Delete' }));
 
-    expect(
-      await within(section('Your steps')).findByText("You haven't added any steps yet."),
-    ).toBeVisible();
+    await vi.waitFor(() =>
+      expect(within(stepList()).queryByRole('article', { name: 'Spin' })).not.toBeInTheDocument(),
+    );
   });
 
   it('warns which tracks use a dance step, and keeps those steps as unnamed steps', async () => {
@@ -140,8 +167,7 @@ describe('CatalogPage', () => {
       skyHigh.addStep({ at: 70, danceStepId: spin.id }).addStep({ at: 75, danceStepId: spin.id }),
     );
 
-    await userEvent.click(screen.getByRole('button', { name: 'Actions for Spin' }));
-    await userEvent.click(screen.getByRole('menuitem', { name: 'Delete' }));
+    await openMenuItem('Spin', 'Delete');
     const confirmation = await screen.findByRole('dialog', { name: 'Delete “Spin”?' });
     expect(within(confirmation).getByRole('listitem')).toHaveTextContent(
       'Elektronomia – Sky High (2 steps)',

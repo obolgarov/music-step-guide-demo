@@ -15,7 +15,7 @@ test('adds a dance step to the catalog and places it in a track', async ({ page 
   await editor.getByLabel('Image link', { exact: true }).fill('https://example.com/moonwalk.png');
   await editor.getByRole('button', { name: 'Add dance step' }).click();
   await expect(
-    page.getByRole('region', { name: 'Your steps' }).getByRole('article', { name: 'Moonwalk' }),
+    page.getByRole('list', { name: 'Dance steps' }).getByRole('article', { name: 'Moonwalk' }),
   ).toBeVisible();
 
   await page.goto('./#/track/sky-high');

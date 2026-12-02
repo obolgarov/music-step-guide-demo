@@ -26,18 +26,18 @@ describe('DanceStepRepository', () => {
     repository = new DanceStepRepository(store, [builtInStep]);
   });
 
-  it('adds a user dance step with tidied text, listed after the built-in steps', async () => {
-    const added = await repository.addUserDanceStep(newStep);
+  it('adds a dance step with tidied text, listed after the built-in steps', async () => {
+    const added = await repository.addDanceStep(newStep);
 
     expect(added).toMatchObject({ name: 'Spin', description: 'Turn around.', origin: 'user' });
     expect(await repository.listDanceSteps()).toEqual([builtInStep, added]);
     expect(await new DanceStepRepository(store, []).findDanceStep(added.id)).toEqual(added);
   });
 
-  it('updates a user dance step', async () => {
-    const added = await repository.addUserDanceStep(newStep);
+  it('updates an added dance step', async () => {
+    const added = await repository.addDanceStep(newStep);
 
-    await repository.updateUserDanceStep(added.id, { name: 'Fast spin' });
+    await repository.updateDanceStep(added.id, { name: 'Fast spin' });
 
     expect(await repository.findDanceStep(added.id)).toMatchObject({
       name: 'Fast spin',
@@ -45,19 +45,37 @@ describe('DanceStepRepository', () => {
     });
   });
 
-  it('removes a user dance step', async () => {
-    const added = await repository.addUserDanceStep(newStep);
-    await repository.removeUserDanceStep(added.id);
+  it('deletes an added dance step', async () => {
+    const added = await repository.addDanceStep(newStep);
+    await repository.deleteDanceStep(added.id);
     expect(await repository.findDanceStep(added.id)).toBeUndefined();
   });
 
-  it('refuses to change built-in dance steps', async () => {
-    await expect(repository.updateUserDanceStep(builtInStep.id, { name: 'X' })).rejects.toThrow();
-    await expect(repository.removeUserDanceStep(builtInStep.id)).rejects.toThrow();
+  it('edits a built-in dance step, keeping its place and remembering the change', async () => {
+    await repository.updateDanceStep(builtInStep.id, { name: ' Tap ' });
+    await repository.updateDanceStep(builtInStep.id, { description: 'Tap the floor.' });
+
+    const expected = { ...builtInStep, name: 'Tap', description: 'Tap the floor.' };
+    expect(await repository.listDanceSteps()).toEqual([expected]);
+    expect(await new DanceStepRepository(store, [builtInStep]).listDanceSteps()).toEqual([
+      expected,
+    ]);
+  });
+
+  it('ignores stored changes for dance steps that are no longer built in', async () => {
+    await repository.updateDanceStep(builtInStep.id, { name: 'Tap' });
+    expect(await new DanceStepRepository(store, []).listDanceSteps()).toEqual([]);
+  });
+
+  it("refuses to delete built-in dance steps, or to change ones that don't exist", async () => {
+    await expect(repository.deleteDanceStep(builtInStep.id)).rejects.toThrow(
+      "Built-in dance steps can't be deleted",
+    );
+    await expect(repository.updateDanceStep('missing', { name: 'X' })).rejects.toThrow();
   });
 
   it('requires a name', async () => {
-    await expect(repository.addUserDanceStep({ ...newStep, name: ' ' })).rejects.toThrow(
+    await expect(repository.addDanceStep({ ...newStep, name: ' ' })).rejects.toThrow(
       'A dance step needs a name',
     );
   });

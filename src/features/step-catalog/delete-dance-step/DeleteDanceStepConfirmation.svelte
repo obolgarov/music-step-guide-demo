@@ -1,5 +1,5 @@
 <!--
-  Asks the user to confirm deleting one of their dance steps. When tracks use it, it lists them
+  Asks the user to confirm deleting a dance step they added. When tracks use it, it lists them
   and explains that those steps stay in place as unnamed steps.
 -->
 <script lang="ts">

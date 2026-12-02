@@ -13,6 +13,14 @@ const tracks: Track[] = [
   { id: 'c', title: 'Song C', source: { kind: 'youtube', videoId: 'z' }, origin: 'user' },
 ];
 
+const builtInStep: DanceStep = {
+  id: 'other',
+  name: 'Other',
+  description: '',
+  image: { kind: 'url', url: 'built-in/step-images/other.svg' },
+  origin: 'built-in',
+};
+
 describe('deleting a dance step', () => {
   let dependencies: StepCatalogDependencies;
   let spin: DanceStep;
@@ -20,11 +28,11 @@ describe('deleting a dance step', () => {
   beforeEach(async () => {
     const store = new InMemoryKeyValueStore();
     dependencies = {
-      danceStepRepository: new DanceStepRepository(store, []),
+      danceStepRepository: new DanceStepRepository(store, [builtInStep]),
       choreographyRepository: new ChoreographyRepository(store, []),
       trackLister: { listTracks: async () => tracks },
     };
-    spin = await dependencies.danceStepRepository.addUserDanceStep({
+    spin = await dependencies.danceStepRepository.addDanceStep({
       name: 'Spin',
       description: '',
       image: { kind: 'url', url: 'https://example.com/spin.png' },
@@ -58,5 +66,14 @@ describe('deleting a dance step', () => {
       [3, 'other', undefined],
     ]);
     expect(await findDanceStepUsage(dependencies, spin.id)).toEqual([]);
+  });
+
+  it('refuses to delete a built-in dance step, leaving its placements alone', async () => {
+    await expect(deleteDanceStep(dependencies, builtInStep.id)).rejects.toThrow(
+      "Built-in dance steps can't be deleted",
+    );
+
+    const songA = await dependencies.choreographyRepository.getChoreography('a');
+    expect(songA.countStepsUsing(builtInStep.id)).toBe(1);
   });
 });

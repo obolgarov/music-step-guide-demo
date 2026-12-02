@@ -1,11 +1,11 @@
 <!--
-  Adds or edits one of the user's dance steps, in a sheet: name, description and an image link,
+  Adds or edits a dance step, in a sheet: name, description and an image link,
   with a preview of the image (or a message when it can't be loaded).
 -->
 <script lang="ts">
   import { untrack } from 'svelte';
   import { Button, ImageWithFallback, Sheet, TextArea, TextField } from '@/shared/ui';
-  import type { NewUserDanceStep } from '../data/DanceStepRepository';
+  import type { DanceStepDetails } from '../data/DanceStepRepository';
   import { isImageLink } from './isImageLink';
 
   let {
@@ -15,8 +15,8 @@
     onClose,
   }: {
     mode: 'add' | 'edit';
-    initialDanceStep?: NewUserDanceStep;
-    onSave: (danceStep: NewUserDanceStep) => Promise<void>;
+    initialDanceStep?: DanceStepDetails;
+    onSave: (danceStep: DanceStepDetails) => Promise<void>;
     onClose: () => void;
   } = $props();
 
@@ -28,7 +28,8 @@
   let problem = $state('');
   let isSaving = $state(false);
 
-  const hasImageLink = $derived(isImageLink(imageLink));
+  // The image a dance step already has stays valid (built-in images are paths inside the app).
+  const hasImageLink = $derived(imageLink.trim() === start?.image.url || isImageLink(imageLink));
   const canSave = $derived(name.trim() !== '' && hasImageLink && !isSaving);
 
   async function handleSubmit(event: SubmitEvent) {
@@ -46,7 +47,8 @@
 </script>
 
 <Sheet open title={mode === 'add' ? 'Add dance step' : 'Edit dance step'} {onClose}>
-  <form class="dance-step-editor" onsubmit={handleSubmit}>
+  <!-- The image link is checked here, so built-in images (paths, not web addresses) can be kept. -->
+  <form class="dance-step-editor" novalidate onsubmit={handleSubmit}>
     <TextField label="Name" placeholder="e.g. Spin" bind:value={name} />
     <TextArea label="Description" placeholder="How to do the move" bind:value={description} />
     <TextField

@@ -1,10 +1,10 @@
 <!--
-  One dance step in the catalog: its image, name and description. A user's own dance step also
-  has a "⋯" menu to edit or delete it (built-in dance steps can't be changed).
+  One dance step in the catalog: its image, name and description, and a "⋯" menu to edit it and,
+  when a delete action is given, delete it. Built-in dance steps get no delete.
 -->
 <script lang="ts">
   import type { DanceStep } from '@/domain/choreography';
-  import { ActionMenu, ImageWithFallback } from '@/shared/ui';
+  import { ActionMenu, ImageWithFallback, type ActionMenuItem } from '@/shared/ui';
 
   let {
     danceStep,
@@ -12,10 +12,15 @@
     onDelete,
   }: {
     danceStep: DanceStep;
-    /** Leave out for built-in dance steps. */
-    onEdit?: () => void;
+    onEdit: () => void;
+    /** Leave out for dance steps that can't be deleted (built-in dance steps). */
     onDelete?: () => void;
   } = $props();
+
+  const menuItems: ActionMenuItem[] = $derived([
+    { label: 'Edit', onSelect: onEdit },
+    ...(onDelete ? [{ label: 'Delete', onSelect: onDelete, isDestructive: true }] : []),
+  ]);
 </script>
 
 <article class="dance-step-card" aria-label={danceStep.name}>
@@ -26,15 +31,7 @@
     <h3>{danceStep.name}</h3>
     {#if danceStep.description}<p>{danceStep.description}</p>{/if}
   </div>
-  {#if onEdit && onDelete}
-    <ActionMenu
-      label={`Actions for ${danceStep.name}`}
-      items={[
-        { label: 'Edit', onSelect: onEdit },
-        { label: 'Delete', onSelect: onDelete, isDestructive: true },
-      ]}
-    />
-  {/if}
+  <ActionMenu label={`Actions for ${danceStep.name}`} items={menuItems} />
 </article>
 
 <style>

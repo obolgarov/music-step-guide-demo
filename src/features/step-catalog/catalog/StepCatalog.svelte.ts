@@ -1,6 +1,6 @@
 import type { DanceStep, DanceStepId } from '@/domain/choreography';
 import { addDanceStep } from '../add-dance-step/addDanceStep';
-import type { NewUserDanceStep } from '../data/DanceStepRepository';
+import type { DanceStepDetails } from '../data/DanceStepRepository';
 import {
   deleteDanceStep,
   findDanceStepUsage,
@@ -21,13 +21,6 @@ export class StepCatalog {
       `${danceStep.name} ${danceStep.description}`.toLowerCase().includes(words),
     );
   });
-  readonly userDanceSteps = $derived(
-    this.matchingDanceSteps.filter((danceStep) => danceStep.origin === 'user'),
-  );
-  readonly builtInDanceSteps = $derived(
-    this.matchingDanceSteps.filter((danceStep) => danceStep.origin === 'built-in'),
-  );
-
   constructor(private readonly dependencies: StepCatalogDependencies) {}
 
   async load(): Promise<void> {
@@ -35,12 +28,12 @@ export class StepCatalog {
     this.isLoaded = true;
   }
 
-  async addDanceStep(newDanceStep: NewUserDanceStep): Promise<void> {
-    await addDanceStep(this.dependencies.danceStepRepository, newDanceStep);
+  async addDanceStep(details: DanceStepDetails): Promise<void> {
+    await addDanceStep(this.dependencies.danceStepRepository, details);
     await this.load();
   }
 
-  async editDanceStep(danceStepId: DanceStepId, changes: NewUserDanceStep): Promise<void> {
+  async editDanceStep(danceStepId: DanceStepId, changes: DanceStepDetails): Promise<void> {
     await editDanceStep(this.dependencies.danceStepRepository, danceStepId, changes);
     await this.load();
   }

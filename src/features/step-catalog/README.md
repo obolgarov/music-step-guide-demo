@@ -1,15 +1,15 @@
 # Step catalog
 
-The collection of all dance steps (name, image, description): the built-in ones and the user's
-own. Users browse and search it, add their own steps, and edit or delete them. Built-in dance
-steps are read-only.
+The collection of all dance steps (name, image, description). Built-in dance steps are already in
+it, as if the user had added them first, and work like added steps except that they can't be
+deleted. Users browse and search it, add steps, and edit or delete them.
 
 ## Use cases
 
 - [catalog/](catalog/): what the user sees: the catalog page and its cards.
-- [add-dance-step/](add-dance-step/), [edit-dance-step/](edit-dance-step/): adding and changing
-  the user's own dance steps.
-- [delete-dance-step/](delete-dance-step/): deleting one, keeping its placements in tracks as
+- [add-dance-step/](add-dance-step/), [edit-dance-step/](edit-dance-step/): adding a dance step
+  and changing any dance step.
+- [delete-dance-step/](delete-dance-step/): deleting an added one, keeping its placements in tracks as
   unnamed steps.
 - [dance-step-editor/](dance-step-editor/): the sheet for adding or editing a dance step.
 - [data/](data/): `DanceStepRepository` and the built-in dance steps.
@@ -27,6 +27,6 @@ steps are read-only.
 ## Public API
 
 - `CatalogPage`: the view the route table uses as the `#/catalog` page.
-- `DanceStepRepository`, `NewUserDanceStep`, `loadBuiltInDanceSteps`: data access.
+- `DanceStepRepository`, `DanceStepDetails`, `loadBuiltInDanceSteps`: data access.
 - `stepCatalogDependencies`, `StepCatalogDependencies`, `TrackLister`: what this feature needs
   (`danceStepRepository`, `choreographyRepository`, `trackLister`).

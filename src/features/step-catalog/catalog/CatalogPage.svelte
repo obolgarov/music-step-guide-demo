@@ -1,6 +1,6 @@
 <!--
-  The step catalog page (#/catalog): search all dance steps, add your own, and edit or delete
-  them. Built-in dance steps are shown too, read-only.
+  The step catalog page (#/catalog): search the dance steps, add new ones, and edit or delete
+  them. Built-in dance steps are listed first, like any other step, but can't be deleted.
 -->
 <script lang="ts">
   import type { DanceStep } from '@/domain/choreography';
@@ -25,11 +25,12 @@
 </script>
 
 <div class="catalog-page">
-  <header>
-    <h1>Step catalog</h1>
-    <p class="intro">
-      All the dance steps you can place in a track: the built-in ones and your own.
-    </p>
+  <header class="page-header">
+    <div>
+      <h1>Step catalog</h1>
+      <p class="intro">All the dance steps you can place in a track.</p>
+    </div>
+    <Button onclick={() => (editorRequest = { mode: 'add' })}>+ Add dance step</Button>
   </header>
 
   <div class="search">
@@ -42,42 +43,21 @@
   </div>
 
   {#if catalog.isLoaded}
-    <section aria-labelledby="your-steps-heading">
-      <div class="section-header">
-        <h2 id="your-steps-heading">Your steps</h2>
-        <Button onclick={() => (editorRequest = { mode: 'add' })}>+ Add dance step</Button>
-      </div>
-      {#if catalog.userDanceSteps.length > 0}
-        <ul class="step-grid">
-          {#each catalog.userDanceSteps as danceStep (danceStep.id)}
-            <li>
-              <DanceStepCard
-                {danceStep}
-                onEdit={() => (editorRequest = { mode: 'edit', danceStep })}
-                onDelete={() => askToDelete(danceStep)}
-              />
-            </li>
-          {/each}
-        </ul>
-      {:else}
-        <p class="empty">
-          {catalog.search.trim() ? 'None of your steps match.' : "You haven't added any steps yet."}
-        </p>
-      {/if}
-    </section>
-
-    <section aria-labelledby="built-in-steps-heading">
-      <h2 id="built-in-steps-heading">Built-in steps</h2>
-      {#if catalog.builtInDanceSteps.length > 0}
-        <ul class="step-grid">
-          {#each catalog.builtInDanceSteps as danceStep (danceStep.id)}
-            <li><DanceStepCard {danceStep} /></li>
-          {/each}
-        </ul>
-      {:else}
-        <p class="empty">No built-in steps match.</p>
-      {/if}
-    </section>
+    {#if catalog.matchingDanceSteps.length > 0}
+      <ul class="step-grid" aria-label="Dance steps">
+        {#each catalog.matchingDanceSteps as danceStep (danceStep.id)}
+          <li>
+            <DanceStepCard
+              {danceStep}
+              onEdit={() => (editorRequest = { mode: 'edit', danceStep })}
+              onDelete={danceStep.origin === 'user' ? () => askToDelete(danceStep) : undefined}
+            />
+          </li>
+        {/each}
+      </ul>
+    {:else}
+      <p class="empty">No steps match.</p>
+    {/if}
   {/if}
 </div>
 
@@ -125,20 +105,12 @@
     max-width: 30rem;
   }
 
-  .section-header {
+  .page-header {
     display: flex;
-    align-items: center;
+    flex-wrap: wrap;
+    align-items: flex-end;
     justify-content: space-between;
-    gap: var(--space-2);
-    margin-bottom: var(--space-3);
-  }
-
-  h2 {
-    font-size: var(--font-size-title);
-  }
-
-  section > h2 {
-    margin-bottom: var(--space-3);
+    gap: var(--space-3);
   }
 
   .step-grid {

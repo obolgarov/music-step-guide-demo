@@ -1,10 +1,10 @@
 import type { DanceStep } from '@/domain/choreography';
-import type { DanceStepRepository, NewUserDanceStep } from '../data/DanceStepRepository';
+import type { DanceStepDetails, DanceStepRepository } from '../data/DanceStepRepository';
 
-/** Adds the user's own dance step to the catalog. */
+/** Adds a new dance step to the catalog. */
 export function addDanceStep(
   danceStepRepository: DanceStepRepository,
-  newDanceStep: NewUserDanceStep,
+  details: DanceStepDetails,
 ): Promise<DanceStep> {
-  return danceStepRepository.addUserDanceStep(newDanceStep);
+  return danceStepRepository.addDanceStep(details);
 }
