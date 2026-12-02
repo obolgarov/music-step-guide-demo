@@ -9,7 +9,7 @@ import {
 } from '@/test-support/renderWithDependencies';
 import TrackPage from '../TrackPage.svelte';
 
-// The built-in "Sky High" song sections: Intro 0–15, Build-up 15–30, Drop 30–60, Breakdown 60–90.
+// The built-in "Danzarín" song sections: Intro 0–15, Part A 15–30, Part B 30–60, Part C 60–90.
 // The fake player's track is 180 seconds long.
 
 let dependencies: AppDependencies;
@@ -19,7 +19,7 @@ beforeEach(async () => {
   Element.prototype.scrollIntoView = vi.fn();
   const fake = createFakePlayerRegistry();
   dependencies = await createTestDependencies({ playerRegistry: fake.playerRegistry });
-  renderWithDependencies(TrackPage, { trackId: 'sky-high' }, dependencies);
+  renderWithDependencies(TrackPage, { trackId: 'danzarin' }, dependencies);
   await screen.findByText('Fake media player');
   player = fake.players[0] as FakeMediaPlayer;
 });
@@ -41,7 +41,7 @@ function currentChip() {
 }
 
 async function savedSongSections() {
-  return (await dependencies.choreographyRepository.getChoreography('sky-high')).songSections;
+  return (await dependencies.choreographyRepository.getChoreography('danzarin')).songSections;
 }
 
 async function openChipMenu(name: string) {
@@ -50,16 +50,16 @@ async function openChipMenu(name: string) {
 
 describe('song sections on the track page', () => {
   it('shows a chip per song section, highlighting the one playing', async () => {
-    expect(chipNames()).toEqual(['Intro', 'Build-up', 'Drop', 'Breakdown']);
+    expect(chipNames()).toEqual(['Intro', 'Part A', 'Part B', 'Part C']);
     expect(currentChip()).toHaveTextContent('Intro');
 
     player.advanceTo(31);
 
-    await vi.waitFor(() => expect(currentChip()).toHaveTextContent('Drop'));
+    await vi.waitFor(() => expect(currentChip()).toHaveTextContent('Part B'));
   });
 
   it('jumps to a song section when its chip is pressed', async () => {
-    await userEvent.click(within(bar()).getByRole('button', { name: 'Drop, from 0:30' }));
+    await userEvent.click(within(bar()).getByRole('button', { name: 'Part B, from 0:30' }));
     expect(player.currentTime).toBe(30);
   });
 
@@ -75,7 +75,7 @@ describe('song sections on the track page', () => {
     await userEvent.click(within(editor).getByRole('button', { name: 'Add song section' }));
 
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-    expect(chipNames()).toEqual(['Intro', 'Build-up', 'Drop', 'Breakdown', 'Outro']);
+    expect(chipNames()).toEqual(['Intro', 'Part A', 'Part B', 'Part C', 'Outro']);
     expect(
       screen.getByRole('listitem', { name: 'Song section: Outro' }), // its divider in the reel
     ).toBeInTheDocument();
@@ -85,7 +85,7 @@ describe('song sections on the track page', () => {
   });
 
   it('refuses an overlapping song section, explaining why in the editor', async () => {
-    player.advanceTo(20); // inside Build-up
+    player.advanceTo(20); // inside Part A
 
     await userEvent.click(within(bar()).getByRole('button', { name: '+ Add section' }));
     const editor = screen.getByRole('dialog', { name: 'Add song section' });
@@ -98,10 +98,10 @@ describe('song sections on the track page', () => {
   });
 
   it('renames a song section and changes its times', async () => {
-    await openChipMenu('Drop');
+    await openChipMenu('Part B');
     await userEvent.click(screen.getByRole('menuitem', { name: 'Edit name and times' }));
     const editor = screen.getByRole('dialog', { name: 'Edit song section' });
-    expect(within(editor).getByLabelText('Name')).toHaveValue('Drop');
+    expect(within(editor).getByLabelText('Name')).toHaveValue('Part B');
     await userEvent.clear(within(editor).getByLabelText('Name'));
     await userEvent.type(within(editor).getByLabelText('Name'), 'Chorus');
     await userEvent.click(
@@ -109,7 +109,7 @@ describe('song sections on the track page', () => {
     );
     await userEvent.click(within(editor).getByRole('button', { name: 'Save' }));
 
-    expect(chipNames()).toEqual(['Intro', 'Build-up', 'Chorus', 'Breakdown']);
+    expect(chipNames()).toEqual(['Intro', 'Part A', 'Chorus', 'Part C']);
     expect(await savedSongSections()).toContainEqual(
       expect.objectContaining({ name: 'Chorus', start: 30, end: 59 }),
     );
@@ -118,36 +118,36 @@ describe('song sections on the track page', () => {
   it('sets a song section to start at the current time', async () => {
     player.advanceTo(33.04);
 
-    await openChipMenu('Drop');
+    await openChipMenu('Part B');
     await userEvent.click(screen.getByRole('menuitem', { name: 'Set start to current time' }));
 
     expect(await savedSongSections()).toContainEqual(
-      expect.objectContaining({ name: 'Drop', start: 33, end: 60 }),
+      expect.objectContaining({ name: 'Part B', start: 33, end: 60 }),
     );
   });
 
   it('explains when setting the start would make sections overlap', async () => {
-    player.advanceTo(40); // inside Drop
+    player.advanceTo(40); // inside Part B
 
-    await openChipMenu('Breakdown');
+    await openChipMenu('Part C');
     await userEvent.click(screen.getByRole('menuitem', { name: 'Set start to current time' }));
 
     expect(await within(bar()).findByRole('alert')).toHaveTextContent(/overlap/);
     expect(await savedSongSections()).toContainEqual(
-      expect.objectContaining({ name: 'Breakdown', start: 60 }),
+      expect.objectContaining({ name: 'Part C', start: 60 }),
     );
   });
 
   it('deletes a song section, keeping its steps', async () => {
-    const stepCount = (await dependencies.choreographyRepository.getChoreography('sky-high')).steps
+    const stepCount = (await dependencies.choreographyRepository.getChoreography('danzarin')).steps
       .length;
 
-    await openChipMenu('Build-up');
+    await openChipMenu('Part A');
     await userEvent.click(screen.getByRole('menuitem', { name: 'Delete' }));
 
-    expect(chipNames()).toEqual(['Intro', 'Drop', 'Breakdown']);
-    const saved = await dependencies.choreographyRepository.getChoreography('sky-high');
-    expect(saved.songSections.map((section) => section.name)).not.toContain('Build-up');
+    expect(chipNames()).toEqual(['Intro', 'Part B', 'Part C']);
+    const saved = await dependencies.choreographyRepository.getChoreography('danzarin');
+    expect(saved.songSections.map((section) => section.name)).not.toContain('Part A');
     expect(saved.steps).toHaveLength(stepCount);
   });
 });

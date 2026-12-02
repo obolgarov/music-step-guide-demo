@@ -18,7 +18,7 @@ test('adds a dance step to the catalog and places it in a track', async ({ page 
     page.getByRole('list', { name: 'Dance steps' }).getByRole('article', { name: 'Moonwalk' }),
   ).toBeVisible();
 
-  await page.goto('./#/track/sky-high');
+  await page.goto('./#/track/danzarin');
   const reel = page.getByRole('region', { name: 'Steps' });
   await reel.getByRole('button', { name: '+ Add step at 0:00' }).click();
   const stepEditor = page.getByRole('dialog', { name: 'Add step' });

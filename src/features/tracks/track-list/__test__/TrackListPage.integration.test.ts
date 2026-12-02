@@ -21,7 +21,7 @@ async function renderLibrary(
     playerRegistry: createFakePlayerRegistry({ lookUpTrack }).playerRegistry,
   });
   renderWithDependencies(TrackListPage, {}, dependencies);
-  await screen.findByRole('link', { name: 'Elektronomia – Sky High' });
+  await screen.findByRole('link', { name: 'Sexteto Mayor – Danzarín' });
   return dependencies;
 }
 
@@ -39,31 +39,27 @@ describe('TrackListPage', () => {
     await renderLibrary();
 
     const trackLinks = within(section('Your tracks')).getAllByRole('link');
-    expect(trackLinks.map((link) => link.textContent)).toEqual([
-      'Elektronomia – Sky High',
-      'Janji – Heroes Tonight (feat. Johnning)',
-      'Cartoon, Jéja – On & On (feat. Daniel Levi)',
-    ]);
-    expect(trackLinks[0]).toHaveAttribute('href', '#/track/sky-high');
+    expect(trackLinks.map((link) => link.textContent)).toEqual(['Sexteto Mayor – Danzarín']);
+    expect(trackLinks[0]).toHaveAttribute('href', '#/track/danzarin');
   });
 
   it('lets a built-in track be renamed but not deleted', async () => {
     const dependencies = await renderLibrary();
 
     await userEvent.click(
-      screen.getByRole('button', { name: 'Actions for Elektronomia – Sky High' }),
+      screen.getByRole('button', { name: 'Actions for Sexteto Mayor – Danzarín' }),
     );
     expect(screen.queryByRole('menuitem', { name: 'Delete' })).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole('menuitem', { name: 'Rename' }));
-    const titleInput = screen.getByLabelText('New title for Elektronomia – Sky High');
+    const titleInput = screen.getByLabelText('New title for Sexteto Mayor – Danzarín');
     await userEvent.clear(titleInput);
     await userEvent.type(titleInput, 'Warm-up song{Enter}');
 
     expect(await screen.findByRole('link', { name: 'Warm-up song' })).toHaveAttribute(
       'href',
-      '#/track/sky-high',
+      '#/track/danzarin',
     );
-    expect((await dependencies.trackRepository.findTrack('sky-high'))?.title).toBe('Warm-up song');
+    expect((await dependencies.trackRepository.findTrack('danzarin'))?.title).toBe('Warm-up song');
   });
 
   describe('adding a YouTube link', () => {

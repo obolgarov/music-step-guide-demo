@@ -4,12 +4,12 @@ import { loadTrackPage } from '../loadTrackPage';
 
 describe('loadTrackPage', () => {
   it('loads a track with its choreography and the dance steps', async () => {
-    const data = await loadTrackPage(await createTestDependencies(), 'sky-high');
+    const data = await loadTrackPage(await createTestDependencies(), 'danzarin');
 
     expect(data.kind).toBe('found');
     if (data.kind !== 'found') return;
-    expect(data.track.title).toBe('Elektronomia – Sky High');
-    expect(data.trackChoreography.choreography.trackId).toBe('sky-high');
+    expect(data.track.title).toBe('Sexteto Mayor – Danzarín');
+    expect(data.trackChoreography.choreography.trackId).toBe('danzarin');
     expect(data.trackChoreography.choreography.steps.length).toBeGreaterThan(0);
     expect(data.trackChoreography.hasDefault).toBe(true);
     expect(data.danceSteps.map((danceStep) => danceStep.id)).toContain('caminata');

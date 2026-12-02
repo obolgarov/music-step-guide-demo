@@ -1,96 +1,96 @@
 {
-  "trackId": "sky-high",
+  "trackId": "danzarin",
   "songSections": [
     {
-      "id": "sky-high-section-1",
+      "id": "danzarin-section-1",
       "name": "Intro",
       "start": 0,
       "end": 15
     },
     {
-      "id": "sky-high-section-2",
-      "name": "Build-up",
+      "id": "danzarin-section-2",
+      "name": "Part A",
       "start": 15,
       "end": 30
     },
     {
-      "id": "sky-high-section-3",
-      "name": "Drop",
+      "id": "danzarin-section-3",
+      "name": "Part B",
       "start": 30,
       "end": 60
     },
     {
-      "id": "sky-high-section-4",
-      "name": "Breakdown",
+      "id": "danzarin-section-4",
+      "name": "Part C",
       "start": 60,
       "end": 90
     }
   ],
   "steps": [
     {
-      "id": "sky-high-step-1",
+      "id": "danzarin-step-1",
       "at": 1.9,
       "danceStepId": "caminata"
     },
     {
-      "id": "sky-high-step-2",
+      "id": "danzarin-step-2",
       "at": 5.6,
       "danceStepId": "caminata"
     },
     {
-      "id": "sky-high-step-3",
+      "id": "danzarin-step-3",
       "at": 9.4,
       "danceStepId": "salida",
       "note": "Start to the right"
     },
     {
-      "id": "sky-high-step-4",
+      "id": "danzarin-step-4",
       "at": 13.1,
       "danceStepId": "salida",
       "note": "Back to the left"
     },
     {
-      "id": "sky-high-step-5",
+      "id": "danzarin-step-5",
       "at": 16.9,
       "danceStepId": "ocho-adelante"
     },
     {
-      "id": "sky-high-step-6",
+      "id": "danzarin-step-6",
       "at": 24.4,
       "danceStepId": "cadencia"
     },
     {
-      "id": "sky-high-step-7",
+      "id": "danzarin-step-7",
       "at": 28.1,
       "note": "Get ready for the drop"
     },
     {
-      "id": "sky-high-step-8",
+      "id": "danzarin-step-8",
       "at": 30.0,
       "danceStepId": "boleo"
     },
     {
-      "id": "sky-high-step-9",
+      "id": "danzarin-step-9",
       "at": 33.8,
       "danceStepId": "traspie"
     },
     {
-      "id": "sky-high-step-10",
+      "id": "danzarin-step-10",
       "at": 37.5,
       "danceStepId": "giro"
     },
     {
-      "id": "sky-high-step-11",
+      "id": "danzarin-step-11",
       "at": 45.0,
       "danceStepId": "cruzada"
     },
     {
-      "id": "sky-high-step-12",
+      "id": "danzarin-step-12",
       "at": 52.5,
       "danceStepId": "parada"
     },
     {
-      "id": "sky-high-step-13",
+      "id": "danzarin-step-13",
       "at": 60.0,
       "danceStepId": "caminata",
       "note": "Slow it down"

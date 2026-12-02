@@ -24,8 +24,9 @@ edited in place, and are saved in the browser.
   **override** the defaults, are saved locally, and can be reset.
 - **Named song sections** (Intro, Verse, Chorus…) as time ranges, edited separately from steps.
 - **Jump to any point** in the track from a song section or a step.
-- **One screen for both practising and editing**: no separate edit mode. Editing is reached
-  through small "⋯" menus.
+- **Export and import one track's choreography** as a JSON **choreography file**, so it survives
+  the browser's storage being cleared and can be moved to another browser or shared. Importing
+  changes only that track's choreography; everything else stays as it is.
 - Works well on a **wide desktop** screen and on a **vertical mobile** screen.
 - Served as a **static site** (no server, no login).
 
@@ -36,8 +37,7 @@ edited in place, and are saved in the browser.
 - A beat grid (BPM and offset), snapping to beats, tap tempo, and labelling positions with counts
   ("Bar 3 · 5").
 - Playback speed control and looping a song section.
-- Exporting and importing choreographies as JSON, accounts and cloud sync, and a PWA that works
-  offline.
+- Accounts and cloud sync, and a PWA that works offline.
 
 ---
 
@@ -101,6 +101,7 @@ copied into the README.
 | **Step editor**          | `StepEditorSheet`                      | The sheet for adding or editing one step placement: its dance step (or none), start time and note.                                                                                                                                                                                                                                                                                                                                                                                                  |
 | **Steps panel**          | `StepsPanel`                           | What the track page shows for a track's steps: the step reel with its editing actions and the step editor.                                                                                                                                                                                                                                                                                                                                                                                          |
 | **Song sections bar**    | `SongSectionsBar`                      | The row of chips on the track page, one per song section, with the current one highlighted; used to jump to and edit song sections.                                                                                                                                                                                                                                                                                                                                                                 |
+| **Choreography file**    | `ChoreographyFile`                     | A JSON file holding one track's choreography: the track (title and track source), its song sections and steps, and the dance steps it uses, so it can be imported into a browser that doesn't have them. Exported from the track page and imported from the track library. Importing it changes only that track's choreography.                                                                                                                                                                     |
 | **Playhead**             | `currentTime`                          | The current playback position in the track.                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
 | **Track page**           | `TrackPage`                            | The main screen for one track (the page at `#/track/<trackId>`): it plays the track, shows the step reel, and allows editing steps and song sections.                                                                                                                                                                                                                                                                                                                                               |
 | **App layout**           | `AppLayout`                            | The frame around every page: the app header, main navigation, and the area the current page renders into. Each page arranges its own content inside it.                                                                                                                                                                                                                                                                                                                                             |
@@ -450,6 +451,10 @@ localStorage details for v1:
 - Repositories combine **built-in data** (read-only JSON files in their feature's
   `data/built-in/`) with **user data** from their storage backend.
 - If localStorage is full or unavailable, show a friendly message and keep working in memory.
+- **Choreography files** (section 5.6) are a separate format from what is stored, with their own
+  format version, so the storage shape can change without breaking files people have saved. They
+  are written and read through the repositories, never by copying storage keys. A file from a
+  newer version of the app than the one running is refused.
 
 ### 4.5 A README in every directory
 
@@ -502,13 +507,13 @@ they are used.
 There is no separate edit mode. The track page always shows the playback view, and
 editing is reached through small, unobtrusive **⋯ action menus** wherever they make sense:
 
-| Where                        | Menu items                                                                                          |
-| ---------------------------- | --------------------------------------------------------------------------------------------------- |
-| A step card in the step reel | **Jump here**, **Edit this step**, **Move to current time**, **Add step after**, **Delete**         |
-| Step reel header             | **+ Add step at 0:42** (at the playhead)                                                            |
-| A song section chip          | **Jump here**, **Rename / edit times**, **Set start to current time**, **Delete**                   |
-| Song section strip           | **+ Add song section here**                                                                         |
-| Track header                 | **Rename**, **Reset to default** (built-in tracks with an override), **Delete** (added tracks only) |
+| Where                        | Menu items                                                                                                                   |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| A step card in the step reel | **Jump here**, **Edit this step**, **Move to current time**, **Add step after**, **Delete**                                  |
+| Step reel header             | **+ Add step at 0:42** (at the playhead)                                                                                     |
+| A song section chip          | **Jump here**, **Rename / edit times**, **Set start to current time**, **Delete**                                            |
+| Song section strip           | **+ Add song section here**                                                                                                  |
+| Track header                 | **Rename**, **Export choreography**, **Reset to default** (built-in tracks with an override), **Delete** (added tracks only) |
 
 Tapping or clicking a step card itself (not its ⋯ menu) jumps to that step. Jumping is the most
 common action, so it needs no menu.
@@ -683,6 +688,23 @@ from the step reel, so the user does not confuse the song's structure with the d
   that doesn't tell them apart. Steps can be added and edited (name, description, image URL with a
   preview); added steps can also be deleted. Built-in steps can't be deleted.
 
+- **Choreography files:**
+  - **Export:** "Export choreography" in the track page's header menu downloads the track's
+    choreography file, named after the track (`sexteto-mayor-danzarin.choreography.json`). For a
+    built-in track it holds the user's override if there is one, otherwise the default.
+  - **Import:** "Import choreography" on the track library opens a file picker. The file is
+    checked, then the track it belongs to is found by its track source (the same YouTube video):
+    - If the track is already in the track list, a confirmation names it and says its current
+      choreography will be replaced ("Replace the steps and song sections of “Danzarín”?"). For a
+      built-in track the import becomes its override, so "Reset to default" still works.
+    - If not, the track is added to the track list with the imported choreography.
+    - Dance steps the choreography uses are matched by id. One the catalog already has is used as
+      it is; a missing one is added to the step catalog.
+    - Afterwards the track page opens. Nothing else changes: other tracks, their choreographies
+      and the rest of the step catalog stay as they were.
+  - A file that isn't a choreography file, or is from a newer version of the app, is refused with
+    the reason, and nothing changes.
+
 ### 5.7 Accessibility
 
 - Every action can be done with the keyboard. Planned shortcuts: Space (play/pause), ←/→ (seek),
@@ -814,6 +836,21 @@ stays the same; tests move with their code and must all pass.
 - Production build and deployment to GitHub Pages (`.github/workflows/deploy.yml`), after the CI
   checks pass. Done.
 
+### Phase 9: Choreography export and import
+
+- Use case folders in the tracks feature (which already uses the choreography and step catalog
+  features): `export-choreography/` builds a track's choreography file (the track, its
+  choreography and the dance steps it uses) and downloads it; `import-choreography/` reads and
+  checks a file, finds or adds its track, adds missing dance steps, and saves the choreography
+  after confirmation.
+- "Export choreography" in the track page's header menu; "Import choreography" on the track
+  library page.
+- Tests: unit tests for building and checking files (wrong format, malformed JSON, newer format
+  version), matching the track by its source, and reusing or adding dance steps; a round trip
+  (export, clear storage, import gives the same choreography); integration tests for the
+  confirmation and for importing a track that isn't in the list; an end-to-end test that exports
+  an edited choreography, clears storage, imports it and finds the edit again.
+
 ### Later phases (roughly in priority order)
 
 1. **Practice aids:** playback speed (0.5×–1×) and looping a song section.
@@ -821,13 +858,12 @@ stays the same; tests move with their code and must all pass.
    snapping to beat, half-beat or bar while placing and nudging steps (hold Shift/Alt to place
    freely); and count labels ("Bar 3 · 5"). This is an editing aid only; steps stay stored in
    seconds.
-3. **Export and import** a choreography or the whole library as JSON, for backup and sharing.
-4. **More media sources:** a direct audio/video URL adapter, a local file adapter, and a Spotify
+3. **More media sources:** a direct audio/video URL adapter, a local file adapter, and a Spotify
    adapter (Web Playback SDK, OAuth login, Premium required). The local file adapter brings in the
    `BlobStore` interface and its IndexedDB backend. All other data stays in localStorage.
-5. **Step image uploads:** an `ImageSource` variant whose files are stored in the same IndexedDB
+4. **Step image uploads:** an `ImageSource` variant whose files are stored in the same IndexedDB
    `BlobStore`.
-6. **PWA** (works offline, installable), then optional accounts and cloud sync, which would need
+5. **PWA** (works offline, installable), then optional accounts and cloud sync, which would need
    a backend.
 
 ---

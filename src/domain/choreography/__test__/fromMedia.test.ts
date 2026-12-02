@@ -8,6 +8,6 @@ describe('translations from the media domain', () => {
   });
 
   it("converts a media track id to choreography's track id", () => {
-    expect(trackIdFromMedia('sky-high')).toBe('sky-high');
+    expect(trackIdFromMedia('danzarin')).toBe('danzarin');
   });
 });

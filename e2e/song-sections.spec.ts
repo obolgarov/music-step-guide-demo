@@ -6,7 +6,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 test('adds a song section, keeps it after reloading, and deletes it', async ({ page }) => {
-  await page.goto('./#/track/sky-high');
+  await page.goto('./#/track/danzarin');
   const bar = page.getByRole('region', { name: 'Song sections' });
 
   await bar.getByRole('button', { name: '+ Add section' }).click();

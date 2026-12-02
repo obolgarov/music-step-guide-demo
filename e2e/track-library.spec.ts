@@ -34,8 +34,8 @@ test('built-in tracks are already in the track list and open their track page', 
 
   await page
     .getByRole('region', { name: 'Your tracks' })
-    .getByRole('link', { name: 'Elektronomia – Sky High' })
+    .getByRole('link', { name: 'Sexteto Mayor – Danzarín' })
     .click();
 
-  await expect(page).toHaveURL(/#\/track\/sky-high$/);
+  await expect(page).toHaveURL(/#\/track\/danzarin$/);
 });

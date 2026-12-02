@@ -1,26 +1,10 @@
 [
   {
-    "id": "sky-high",
-    "title": "Elektronomia – Sky High",
+    "id": "danzarin",
+    "title": "Sexteto Mayor – Danzarín",
     "source": {
       "kind": "youtube",
-      "videoId": "TW9d8vYrVFQ"
-    }
-  },
-  {
-    "id": "heroes-tonight",
-    "title": "Janji – Heroes Tonight (feat. Johnning)",
-    "source": {
-      "kind": "youtube",
-      "videoId": "3nQNiWdeH2Q"
-    }
-  },
-  {
-    "id": "on-and-on",
-    "title": "Cartoon, Jéja – On & On (feat. Daniel Levi)",
-    "source": {
-      "kind": "youtube",
-      "videoId": "K4DyBUG242c"
+      "videoId": "-041WZ4GFwc"
     }
   }
 ]

@@ -28,9 +28,9 @@ describe('App routing', () => {
     goTo('#/catalog');
     expect(await screen.findByRole('heading', { level: 1, name: 'Step catalog' })).toBeVisible();
 
-    goTo('#/track/sky-high');
+    goTo('#/track/danzarin');
     expect(
-      await screen.findByRole('heading', { level: 1, name: 'Elektronomia – Sky High' }),
+      await screen.findByRole('heading', { level: 1, name: 'Sexteto Mayor – Danzarín' }),
     ).toBeVisible();
   });
 

@@ -8,18 +8,18 @@ import {
 } from '@/test-support/renderWithDependencies';
 import TrackPage from '../TrackPage.svelte';
 
-// The built-in "Sky High" choreography starts: Caminata 1.9, Caminata 5.6, Salida 9.4,
+// The built-in "Danzarín" choreography starts: Caminata 1.9, Caminata 5.6, Salida 9.4,
 // Salida 13.1, Ocho adelante 16.9, Cadencia 24.4, an unnamed step at 28.1, Boleo 30.0…
-// Its song sections: Intro 0, Build-up 15, Drop 30, Breakdown 60.
+// Its song sections: Intro 0, Part A 15, Part B 30, Part C 60.
 
-async function renderTrackPage(trackId = 'sky-high') {
+async function renderTrackPage(trackId = 'danzarin') {
   const { playerRegistry, players } = createFakePlayerRegistry();
   const dependencies = await createTestDependencies({ playerRegistry });
   renderWithDependencies(TrackPage, { trackId }, dependencies);
   return { players };
 }
 
-/** Renders the Sky High page and waits until its (fake) player is ready. */
+/** Renders the Danzarín page and waits until its (fake) player is ready. */
 async function renderReadyTrackPage() {
   const { players } = await renderTrackPage();
   await screen.findByText('Fake media player');
@@ -49,7 +49,7 @@ describe('TrackPage', () => {
     await renderReadyTrackPage();
 
     expect(
-      screen.getByRole('heading', { level: 1, name: 'Elektronomia – Sky High' }),
+      screen.getByRole('heading', { level: 1, name: 'Sexteto Mayor – Danzarín' }),
     ).toBeVisible();
     expect(within(reel()).getByRole('button', { name: 'Salida at 0:09' })).toBeInTheDocument();
     expect(
@@ -63,9 +63,9 @@ describe('TrackPage', () => {
     const dividers = within(reel()).getAllByRole('listitem', { name: /^Song section:/ });
     expect(dividers.map((divider) => divider.textContent?.trim())).toEqual([
       'Intro',
-      'Build-up',
-      'Drop',
-      'Breakdown',
+      'Part A',
+      'Part B',
+      'Part C',
     ]);
   });
 

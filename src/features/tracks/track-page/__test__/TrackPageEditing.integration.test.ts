@@ -9,7 +9,7 @@ import {
 } from '@/test-support/renderWithDependencies';
 import TrackPage from '../TrackPage.svelte';
 
-// The built-in "Sky High" choreography starts: Caminata 1.9, Caminata 5.6, Salida 9.4,
+// The built-in "Danzarín" choreography starts: Caminata 1.9, Caminata 5.6, Salida 9.4,
 // Salida 13.1, Ocho adelante 16.9, Cadencia 24.4, an unnamed step at 28.1, Boleo 30.0…
 
 let dependencies: AppDependencies;
@@ -41,7 +41,7 @@ describe('editing steps on the track page', () => {
   });
 
   it('adds a step at the playhead, with a dance step and a note', async () => {
-    await renderTrackPage('sky-high');
+    await renderTrackPage('danzarin');
     player.advanceTo(40.26);
 
     await userEvent.click(
@@ -55,13 +55,13 @@ describe('editing steps on the track page', () => {
 
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(within(reel()).getByRole('button', { name: 'Giro at 0:40' })).toBeInTheDocument();
-    expect(await savedSteps('sky-high')).toContainEqual(
+    expect(await savedSteps('danzarin')).toContainEqual(
       expect.objectContaining({ at: 40.3, danceStepId: 'giro', note: 'Face the window' }),
     );
   });
 
   it('adds an unnamed step by choosing "No step"', async () => {
-    await renderTrackPage('sky-high');
+    await renderTrackPage('danzarin');
     player.advanceTo(50);
 
     await userEvent.click(within(reel()).getByRole('button', { name: /^\+ Add step at/ }));
@@ -74,7 +74,7 @@ describe('editing steps on the track page', () => {
   });
 
   it('edits a step: a different dance step and a nudged time', async () => {
-    await renderTrackPage('sky-high');
+    await renderTrackPage('danzarin');
 
     await openStepMenu('Ocho adelante at 0:16');
     await userEvent.click(screen.getByRole('menuitem', { name: 'Edit this step' }));
@@ -90,13 +90,13 @@ describe('editing steps on the track page', () => {
     expect(
       within(reel()).queryByRole('button', { name: 'Ocho adelante at 0:16' }),
     ).not.toBeInTheDocument();
-    expect(await savedSteps('sky-high')).toContainEqual(
+    expect(await savedSteps('danzarin')).toContainEqual(
       expect.objectContaining({ at: 17.9, danceStepId: 'cruzada' }),
     );
   });
 
   it('uses the current time in the editor', async () => {
-    await renderTrackPage('sky-high');
+    await renderTrackPage('danzarin');
     player.advanceTo(21.04);
 
     await openStepMenu('Ocho adelante at 0:16');
@@ -107,7 +107,7 @@ describe('editing steps on the track page', () => {
   });
 
   it('cancels editing without changes', async () => {
-    await renderTrackPage('sky-high');
+    await renderTrackPage('danzarin');
 
     await openStepMenu('Ocho adelante at 0:16');
     await userEvent.click(screen.getByRole('menuitem', { name: 'Edit this step' }));
@@ -121,7 +121,7 @@ describe('editing steps on the track page', () => {
   });
 
   it('moves a step to the current time', async () => {
-    await renderTrackPage('sky-high');
+    await renderTrackPage('danzarin');
     player.advanceTo(19.5);
 
     await openStepMenu('Ocho adelante at 0:16');
@@ -130,13 +130,13 @@ describe('editing steps on the track page', () => {
     expect(
       await within(reel()).findByRole('button', { name: /^Ocho adelante at 0:19/ }),
     ).toBeVisible();
-    expect(await savedSteps('sky-high')).toContainEqual(
+    expect(await savedSteps('danzarin')).toContainEqual(
       expect.objectContaining({ at: 19.5, danceStepId: 'ocho-adelante' }),
     );
   });
 
   it('adds a step after another, halfway to the next one', async () => {
-    await renderTrackPage('sky-high');
+    await renderTrackPage('danzarin');
 
     await openStepMenu('Ocho adelante at 0:16');
     await userEvent.click(screen.getByRole('menuitem', { name: 'Add step after' }));
@@ -146,7 +146,7 @@ describe('editing steps on the track page', () => {
   });
 
   it('deletes a step', async () => {
-    await renderTrackPage('sky-high');
+    await renderTrackPage('danzarin');
 
     await openStepMenu('Cadencia at 0:24');
     await userEvent.click(screen.getByRole('menuitem', { name: 'Delete' }));
@@ -154,13 +154,13 @@ describe('editing steps on the track page', () => {
     expect(
       within(reel()).queryByRole('button', { name: 'Cadencia at 0:24' }),
     ).not.toBeInTheDocument();
-    expect((await savedSteps('sky-high')).map((step) => step.danceStepId)).not.toContain(
+    expect((await savedSteps('danzarin')).map((step) => step.danceStepId)).not.toContain(
       'cadencia',
     );
   });
 
   it('jumps to a step from its menu', async () => {
-    await renderTrackPage('sky-high');
+    await renderTrackPage('danzarin');
 
     await openStepMenu('Cadencia at 0:24');
     await userEvent.click(screen.getByRole('menuitem', { name: 'Jump here' }));
@@ -170,8 +170,8 @@ describe('editing steps on the track page', () => {
 
   describe('resetting a built-in track to its default steps', () => {
     it('is offered once the steps have been changed, and brings the default back', async () => {
-      await renderTrackPage('sky-high');
-      const trackMenu = 'Actions for Elektronomia – Sky High';
+      await renderTrackPage('danzarin');
+      const trackMenu = 'Actions for Sexteto Mayor – Danzarín';
       expect(screen.queryByRole('button', { name: trackMenu })).not.toBeInTheDocument();
 
       await openStepMenu('Cadencia at 0:24');
@@ -183,7 +183,7 @@ describe('editing steps on the track page', () => {
 
       expect(await within(reel()).findByRole('button', { name: 'Cadencia at 0:24' })).toBeVisible();
       expect(screen.queryByRole('button', { name: trackMenu })).not.toBeInTheDocument();
-      expect(await dependencies.choreographyRepository.hasOverride('sky-high')).toBe(false);
+      expect(await dependencies.choreographyRepository.hasOverride('danzarin')).toBe(false);
     });
 
     it('is never offered for a track the user added', async () => {

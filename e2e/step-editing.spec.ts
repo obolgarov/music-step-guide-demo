@@ -8,7 +8,7 @@ test.beforeEach(async ({ page }) => {
 test('adds a step, keeps it after reloading, and resets the track to its default', async ({
   page,
 }) => {
-  await page.goto('./#/track/sky-high');
+  await page.goto('./#/track/danzarin');
   const reel = page.getByRole('region', { name: 'Steps' });
 
   await reel.getByRole('button', { name: '+ Add step at 0:00' }).click();
@@ -23,7 +23,7 @@ test('adds a step, keeps it after reloading, and resets the track to its default
   await page.reload();
   await expect(reel.getByRole('button', { name: 'Giro at 0:45', exact: true })).toBeVisible();
 
-  await page.getByRole('button', { name: 'Actions for Elektronomia – Sky High' }).click();
+  await page.getByRole('button', { name: 'Actions for Sexteto Mayor – Danzarín' }).click();
   await page.getByRole('menuitem', { name: 'Reset to default' }).click();
   await page.getByRole('button', { name: 'Reset' }).click();
   await expect(reel.getByRole('button', { name: 'Giro at 0:45', exact: true })).toHaveCount(0);

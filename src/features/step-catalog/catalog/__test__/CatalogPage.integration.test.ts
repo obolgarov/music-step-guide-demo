@@ -162,15 +162,15 @@ describe('CatalogPage', () => {
     const spin = (await dependencies.danceStepRepository.listDanceSteps()).find(
       (danceStep) => danceStep.name === 'Spin',
     )!;
-    const skyHigh = await dependencies.choreographyRepository.getChoreography('sky-high');
+    const danzarin = await dependencies.choreographyRepository.getChoreography('danzarin');
     await dependencies.choreographyRepository.saveChoreography(
-      skyHigh.addStep({ at: 70, danceStepId: spin.id }).addStep({ at: 75, danceStepId: spin.id }),
+      danzarin.addStep({ at: 70, danceStepId: spin.id }).addStep({ at: 75, danceStepId: spin.id }),
     );
 
     await openMenuItem('Spin', 'Delete');
     const confirmation = await screen.findByRole('dialog', { name: 'Delete “Spin”?' });
     expect(within(confirmation).getByRole('listitem')).toHaveTextContent(
-      'Elektronomia – Sky High (2 steps)',
+      'Sexteto Mayor – Danzarín (2 steps)',
     );
     expect(within(confirmation).getByText(/stay where they are, as unnamed steps/)).toBeVisible();
     await userEvent.click(within(confirmation).getByRole('button', { name: 'Delete' }));
@@ -179,7 +179,7 @@ describe('CatalogPage', () => {
       expect(await dependencies.danceStepRepository.findDanceStep(spin.id)).toBeUndefined(),
     );
     const updated: Choreography =
-      await dependencies.choreographyRepository.getChoreography('sky-high');
+      await dependencies.choreographyRepository.getChoreography('danzarin');
     expect(updated.countStepsUsing(spin.id)).toBe(0);
     expect(updated.steps.filter((step) => step.at === 70 || step.at === 75)).toEqual([
       expect.not.objectContaining({ danceStepId: expect.anything() }),
