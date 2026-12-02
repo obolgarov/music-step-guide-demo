@@ -12,7 +12,7 @@ describe('loadTrackPage', () => {
     expect(data.trackChoreography.choreography.trackId).toBe('sky-high');
     expect(data.trackChoreography.choreography.steps.length).toBeGreaterThan(0);
     expect(data.trackChoreography.hasDefault).toBe(true);
-    expect(data.danceSteps.map((danceStep) => danceStep.id)).toContain('step-touch');
+    expect(data.danceSteps.map((danceStep) => danceStep.id)).toContain('caminata');
   });
 
   it('reports a track that does not exist', async () => {

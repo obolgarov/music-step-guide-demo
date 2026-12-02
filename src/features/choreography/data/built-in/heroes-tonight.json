@@ -29,53 +29,53 @@
     {
       "id": "heroes-tonight-step-2",
       "at": 8.0,
-      "danceStepId": "heel-dig"
+      "danceStepId": "parada"
     },
     {
       "id": "heroes-tonight-step-3",
       "at": 12.0,
-      "danceStepId": "heel-dig",
+      "danceStepId": "parada",
       "note": "Other foot"
     },
     {
       "id": "heroes-tonight-step-4",
       "at": 20.0,
-      "danceStepId": "grapevine"
+      "danceStepId": "salida"
     },
     {
       "id": "heroes-tonight-step-5",
       "at": 26.0,
-      "danceStepId": "box-step"
+      "danceStepId": "ocho-adelante"
     },
     {
       "id": "heroes-tonight-step-6",
       "at": 34.0,
-      "danceStepId": "rock-step"
+      "danceStepId": "cadencia"
     },
     {
       "id": "heroes-tonight-step-7",
       "at": 40.0,
-      "danceStepId": "jazz-box"
+      "danceStepId": "cruzada"
     },
     {
       "id": "heroes-tonight-step-8",
       "at": 45.0,
-      "danceStepId": "kick-ball-change"
+      "danceStepId": "boleo"
     },
     {
       "id": "heroes-tonight-step-9",
       "at": 51.0,
-      "danceStepId": "pivot-turn"
+      "danceStepId": "giro"
     },
     {
       "id": "heroes-tonight-step-10",
       "at": 57.0,
-      "danceStepId": "triple-step"
+      "danceStepId": "traspie"
     },
     {
       "id": "heroes-tonight-step-11",
       "at": 66.0,
-      "danceStepId": "step-touch"
+      "danceStepId": "caminata"
     }
   ]
 }

@@ -961,8 +961,9 @@ include it. One optional smoke test runs against real YouTube, outside the norma
 
 ## 9. Open questions
 
-1. **Dance style(s):** which style is the built-in catalog for (salsa, line dance, hip-hop…)?
-   This decides the initial steps and whether counts are 4-based or 8-based.
+1. **Dance style(s):** decided: the built-in catalog is **Argentine tango** (caminata, salida,
+   ochos, giro, cruzada, sacada, boleo and so on). Whether counts are 4-based or 8-based is still
+   open.
 2. **Built-in tracks and images:** which songs should ship as built-in tracks, and where do the
    step images come from (drawn, photos, generated)? The YouTube videos must allow embedding.
 3. **Practice aids:** are speed control and song section looping needed in v1, or can they stay in

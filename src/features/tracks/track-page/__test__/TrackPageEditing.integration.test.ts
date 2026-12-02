@@ -9,8 +9,8 @@ import {
 } from '@/test-support/renderWithDependencies';
 import TrackPage from '../TrackPage.svelte';
 
-// The built-in "Sky High" choreography starts: Step Touch 1.9, Step Touch 5.6, Grapevine 9.4,
-// Grapevine 13.1, Box Step 16.9, Rock Step 24.4, an unnamed step at 28.1, Kick Ball Change 30.0…
+// The built-in "Sky High" choreography starts: Caminata 1.9, Caminata 5.6, Salida 9.4,
+// Salida 13.1, Ocho adelante 16.9, Cadencia 24.4, an unnamed step at 28.1, Boleo 30.0…
 
 let dependencies: AppDependencies;
 let player: FakeMediaPlayer;
@@ -49,14 +49,14 @@ describe('editing steps on the track page', () => {
     );
     const editor = screen.getByRole('dialog', { name: 'Add step' });
     expect(within(editor).getByLabelText('Starts at')).toHaveValue('0:40.3');
-    await userEvent.click(within(editor).getByRole('radio', { name: 'Pivot Turn' }));
+    await userEvent.click(within(editor).getByRole('radio', { name: 'Giro' }));
     await userEvent.type(within(editor).getByLabelText('Note (optional)'), 'Face the window');
     await userEvent.click(within(editor).getByRole('button', { name: 'Add step' }));
 
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-    expect(within(reel()).getByRole('button', { name: 'Pivot Turn at 0:40' })).toBeInTheDocument();
+    expect(within(reel()).getByRole('button', { name: 'Giro at 0:40' })).toBeInTheDocument();
     expect(await savedSteps('sky-high')).toContainEqual(
-      expect.objectContaining({ at: 40.3, danceStepId: 'pivot-turn', note: 'Face the window' }),
+      expect.objectContaining({ at: 40.3, danceStepId: 'giro', note: 'Face the window' }),
     );
   });
 
@@ -76,22 +76,22 @@ describe('editing steps on the track page', () => {
   it('edits a step: a different dance step and a nudged time', async () => {
     await renderTrackPage('sky-high');
 
-    await openStepMenu('Box Step at 0:16');
+    await openStepMenu('Ocho adelante at 0:16');
     await userEvent.click(screen.getByRole('menuitem', { name: 'Edit this step' }));
     const editor = screen.getByRole('dialog', { name: 'Edit step' });
-    expect(within(editor).getByRole('radio', { name: 'Box Step' })).toBeChecked();
-    await userEvent.click(within(editor).getByRole('radio', { name: 'Jazz Box' }));
+    expect(within(editor).getByRole('radio', { name: 'Ocho adelante' })).toBeChecked();
+    await userEvent.click(within(editor).getByRole('radio', { name: 'Cruzada' }));
     await userEvent.click(
       within(editor).getByRole('button', { name: 'Starts at: later by 1 second' }),
     );
     await userEvent.click(within(editor).getByRole('button', { name: 'Save' }));
 
-    expect(within(reel()).getByRole('button', { name: 'Jazz Box at 0:17' })).toBeInTheDocument();
+    expect(within(reel()).getByRole('button', { name: 'Cruzada at 0:17' })).toBeInTheDocument();
     expect(
-      within(reel()).queryByRole('button', { name: 'Box Step at 0:16' }),
+      within(reel()).queryByRole('button', { name: 'Ocho adelante at 0:16' }),
     ).not.toBeInTheDocument();
     expect(await savedSteps('sky-high')).toContainEqual(
-      expect.objectContaining({ at: 17.9, danceStepId: 'jazz-box' }),
+      expect.objectContaining({ at: 17.9, danceStepId: 'cruzada' }),
     );
   });
 
@@ -99,7 +99,7 @@ describe('editing steps on the track page', () => {
     await renderTrackPage('sky-high');
     player.advanceTo(21.04);
 
-    await openStepMenu('Box Step at 0:16');
+    await openStepMenu('Ocho adelante at 0:16');
     await userEvent.click(screen.getByRole('menuitem', { name: 'Edit this step' }));
     await userEvent.click(screen.getByRole('button', { name: 'Use current time (0:21.0)' }));
 
@@ -109,56 +109,60 @@ describe('editing steps on the track page', () => {
   it('cancels editing without changes', async () => {
     await renderTrackPage('sky-high');
 
-    await openStepMenu('Box Step at 0:16');
+    await openStepMenu('Ocho adelante at 0:16');
     await userEvent.click(screen.getByRole('menuitem', { name: 'Edit this step' }));
-    await userEvent.click(screen.getByRole('radio', { name: 'Jazz Box' }));
+    await userEvent.click(screen.getByRole('radio', { name: 'Cruzada' }));
     await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
 
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-    expect(within(reel()).getByRole('button', { name: 'Box Step at 0:16' })).toBeInTheDocument();
+    expect(
+      within(reel()).getByRole('button', { name: 'Ocho adelante at 0:16' }),
+    ).toBeInTheDocument();
   });
 
   it('moves a step to the current time', async () => {
     await renderTrackPage('sky-high');
     player.advanceTo(19.5);
 
-    await openStepMenu('Box Step at 0:16');
+    await openStepMenu('Ocho adelante at 0:16');
     await userEvent.click(screen.getByRole('menuitem', { name: 'Move to current time' }));
 
-    expect(await within(reel()).findByRole('button', { name: /^Box Step at 0:19/ })).toBeVisible();
+    expect(
+      await within(reel()).findByRole('button', { name: /^Ocho adelante at 0:19/ }),
+    ).toBeVisible();
     expect(await savedSteps('sky-high')).toContainEqual(
-      expect.objectContaining({ at: 19.5, danceStepId: 'box-step' }),
+      expect.objectContaining({ at: 19.5, danceStepId: 'ocho-adelante' }),
     );
   });
 
   it('adds a step after another, halfway to the next one', async () => {
     await renderTrackPage('sky-high');
 
-    await openStepMenu('Box Step at 0:16');
+    await openStepMenu('Ocho adelante at 0:16');
     await userEvent.click(screen.getByRole('menuitem', { name: 'Add step after' }));
 
-    // Box Step 16.9, Rock Step 24.4 → halfway is 20.65, shown to the tenth.
+    // Ocho adelante 16.9, Cadencia 24.4 → halfway is 20.65, shown to the tenth.
     expect(screen.getByLabelText('Starts at')).toHaveValue('0:20.7');
   });
 
   it('deletes a step', async () => {
     await renderTrackPage('sky-high');
 
-    await openStepMenu('Rock Step at 0:24');
+    await openStepMenu('Cadencia at 0:24');
     await userEvent.click(screen.getByRole('menuitem', { name: 'Delete' }));
 
     expect(
-      within(reel()).queryByRole('button', { name: 'Rock Step at 0:24' }),
+      within(reel()).queryByRole('button', { name: 'Cadencia at 0:24' }),
     ).not.toBeInTheDocument();
     expect((await savedSteps('sky-high')).map((step) => step.danceStepId)).not.toContain(
-      'rock-step',
+      'cadencia',
     );
   });
 
   it('jumps to a step from its menu', async () => {
     await renderTrackPage('sky-high');
 
-    await openStepMenu('Rock Step at 0:24');
+    await openStepMenu('Cadencia at 0:24');
     await userEvent.click(screen.getByRole('menuitem', { name: 'Jump here' }));
 
     expect(player.currentTime).toBe(24.4);
@@ -170,16 +174,14 @@ describe('editing steps on the track page', () => {
       const trackMenu = 'Actions for Elektronomia – Sky High';
       expect(screen.queryByRole('button', { name: trackMenu })).not.toBeInTheDocument();
 
-      await openStepMenu('Rock Step at 0:24');
+      await openStepMenu('Cadencia at 0:24');
       await userEvent.click(screen.getByRole('menuitem', { name: 'Delete' }));
       await userEvent.click(screen.getByRole('button', { name: trackMenu }));
       await userEvent.click(screen.getByRole('menuitem', { name: 'Reset to default' }));
       expect(screen.getByText(/Your changes to this track's steps will be lost/)).toBeVisible();
       await userEvent.click(screen.getByRole('button', { name: 'Reset' }));
 
-      expect(
-        await within(reel()).findByRole('button', { name: 'Rock Step at 0:24' }),
-      ).toBeVisible();
+      expect(await within(reel()).findByRole('button', { name: 'Cadencia at 0:24' })).toBeVisible();
       expect(screen.queryByRole('button', { name: trackMenu })).not.toBeInTheDocument();
       expect(await dependencies.choreographyRepository.hasOverride('sky-high')).toBe(false);
     });

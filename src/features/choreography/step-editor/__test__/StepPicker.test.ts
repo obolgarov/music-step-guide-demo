@@ -11,24 +11,24 @@ const danceStep = (id: string, name: string): DanceStep => ({
   image: { kind: 'url', url: `${id}.svg` },
   origin: 'built-in',
 });
-const danceSteps = [danceStep('turn', 'Pivot Turn'), danceStep('box', 'Box Step')];
+const danceSteps = [danceStep('giro', 'Giro'), danceStep('ocho', 'Ocho adelante')];
 
 describe('StepPicker', () => {
   it('offers "No step" and every dance step, with the current choice selected', () => {
-    render(StepPicker, { props: { danceSteps, selectedId: 'box' } });
+    render(StepPicker, { props: { danceSteps, selectedId: 'ocho' } });
 
     expect(screen.getByRole('radio', { name: 'No step (unnamed)' })).not.toBeChecked();
-    expect(screen.getByRole('radio', { name: 'Pivot Turn' })).not.toBeChecked();
-    expect(screen.getByRole('radio', { name: 'Box Step' })).toBeChecked();
+    expect(screen.getByRole('radio', { name: 'Giro' })).not.toBeChecked();
+    expect(screen.getByRole('radio', { name: 'Ocho adelante' })).toBeChecked();
   });
 
   it('filters the steps by name', async () => {
     render(StepPicker, { props: { danceSteps } });
 
-    await userEvent.type(screen.getByLabelText('Search steps'), 'box');
+    await userEvent.type(screen.getByLabelText('Search steps'), 'ocho');
 
-    expect(screen.getByRole('radio', { name: 'Box Step' })).toBeInTheDocument();
-    expect(screen.queryByRole('radio', { name: 'Pivot Turn' })).not.toBeInTheDocument();
+    expect(screen.getByRole('radio', { name: 'Ocho adelante' })).toBeInTheDocument();
+    expect(screen.queryByRole('radio', { name: 'Giro' })).not.toBeInTheDocument();
     expect(screen.getByRole('radio', { name: 'No step (unnamed)' })).toBeInTheDocument();
   });
 

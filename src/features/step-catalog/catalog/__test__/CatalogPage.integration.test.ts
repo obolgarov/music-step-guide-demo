@@ -49,16 +49,16 @@ describe('CatalogPage', () => {
   it('lists every dance step in one list, without telling built-in steps apart', async () => {
     await renderCatalog();
 
-    expect(within(stepList()).getByRole('article', { name: 'Grapevine' })).toBeInTheDocument();
+    expect(within(stepList()).getByRole('article', { name: 'Salida' })).toBeInTheDocument();
     expect(screen.queryByText(/built-in/i)).not.toBeInTheDocument();
   });
 
   it('searches names and descriptions', async () => {
     await renderCatalog();
 
-    await userEvent.type(screen.getByLabelText('Search steps'), 'heel');
+    await userEvent.type(screen.getByLabelText('Search steps'), 'whip');
 
-    expect(stepNames()).toEqual(['Heel Dig']);
+    expect(stepNames()).toEqual(['Boleo']);
   });
 
   it('says so when no step matches the search', async () => {
@@ -127,18 +127,18 @@ describe('CatalogPage', () => {
   it('edits a built-in dance step, which keeps its place but has no delete', async () => {
     await renderCatalog();
 
-    await userEvent.click(screen.getByRole('button', { name: 'Actions for Grapevine' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Actions for Salida' }));
     expect(screen.queryByRole('menuitem', { name: 'Delete' })).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole('menuitem', { name: 'Edit' }));
     const editor = screen.getByRole('dialog', { name: 'Edit dance step' });
     await userEvent.clear(within(editor).getByLabelText('Name'));
-    await userEvent.type(within(editor).getByLabelText('Name'), 'Vine');
+    await userEvent.type(within(editor).getByLabelText('Name'), 'Opening');
     await userEvent.click(within(editor).getByRole('button', { name: 'Save' }));
 
-    expect(await within(stepList()).findByRole('article', { name: 'Vine' })).toBeInTheDocument();
-    expect(stepNames()[1]).toBe('Vine');
-    expect(await dependencies.danceStepRepository.findDanceStep('grapevine')).toMatchObject({
-      name: 'Vine',
+    expect(await within(stepList()).findByRole('article', { name: 'Opening' })).toBeInTheDocument();
+    expect(stepNames().indexOf('Opening')).toBe(2);
+    expect(await dependencies.danceStepRepository.findDanceStep('salida')).toMatchObject({
+      name: 'Opening',
     });
   });
 

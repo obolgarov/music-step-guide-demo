@@ -4,10 +4,10 @@ import { InMemoryKeyValueStore } from '@/infrastructure/storage';
 import { DanceStepRepository } from '../DanceStepRepository';
 
 const builtInStep: DanceStep = {
-  id: 'step-touch',
-  name: 'Step Touch',
-  description: 'Step and touch.',
-  image: { kind: 'url', url: 'built-in/step-images/step-touch.svg' },
+  id: 'caminata',
+  name: 'Caminata',
+  description: 'The tango walk.',
+  image: { kind: 'url', url: 'built-in/step-images/caminata.svg' },
   origin: 'built-in',
 };
 

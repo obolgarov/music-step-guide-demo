@@ -1,83 +1,407 @@
 [
   {
-    "id": "step-touch",
-    "name": "Step Touch",
-    "description": "Step to the side with one foot, then touch the other foot beside it without putting weight on it. Repeat to the other side.",
+    "id": "caminata",
+    "name": "Caminata",
+    "description": "The tango walk. Reach from the hip, land softly, and let the feet pass close together on the way to each step, moving with your partner as one.",
     "image": {
       "kind": "url",
-      "url": "built-in/step-images/step-touch.svg"
+      "url": "built-in/step-images/caminata.svg"
     }
   },
   {
-    "id": "grapevine",
-    "name": "Grapevine",
-    "description": "Step to the side, cross the other foot behind, step to the side again, then touch beside. Travels sideways over four counts.",
+    "id": "retroceso",
+    "name": "Retroceso",
+    "description": "Walking backwards. Reach back from the hip, keep the chest toward the partner, and let the heel come down last.",
     "image": {
       "kind": "url",
-      "url": "built-in/step-images/grapevine.svg"
+      "url": "built-in/step-images/retroceso.svg"
     }
   },
   {
-    "id": "box-step",
-    "name": "Box Step",
-    "description": "Step forward, step to the side, step back, and step to the side again so your feet trace a square on the floor.",
+    "id": "salida",
+    "name": "Salida",
+    "description": "The opening of the basic. The leader steps back, then to the side, and starts walking forward; the follower mirrors, back and to the side.",
     "image": {
       "kind": "url",
-      "url": "built-in/step-images/box-step.svg"
+      "url": "built-in/step-images/salida.svg"
     }
   },
   {
-    "id": "rock-step",
-    "name": "Rock Step",
-    "description": "Rock your weight forward onto one foot, then rock back onto the other foot, which stays in place.",
+    "id": "salida-cruzada",
+    "name": "Salida cruzada",
+    "description": "An opening that goes straight into the cross system: the leader changes weight early so both partners walk on the same leg.",
     "image": {
       "kind": "url",
-      "url": "built-in/step-images/rock-step.svg"
+      "url": "built-in/step-images/salida-cruzada.svg"
     }
   },
   {
-    "id": "kick-ball-change",
-    "name": "Kick Ball Change",
-    "description": "Kick one foot forward, step onto the ball of that foot beside the other, then change your weight back to the other foot. Counted \"1 & 2\".",
+    "id": "paso-basico",
+    "name": "Paso básico",
+    "description": "The traditional 8-count basic: salida, walking outside the partner, the follower's cruzada, and the resolución. A map of the dance more than a fixed sequence.",
     "image": {
       "kind": "url",
-      "url": "built-in/step-images/kick-ball-change.svg"
+      "url": "built-in/step-images/paso-basico.svg"
     }
   },
   {
-    "id": "pivot-turn",
-    "name": "Pivot Turn",
-    "description": "Step forward, then turn half a turn on the balls of both feet, ending with your weight on the other foot.",
+    "id": "resolucion",
+    "name": "Resolución",
+    "description": "The closing of the basic: a step back and the feet coming together, ending a phrase calmly before the next.",
     "image": {
       "kind": "url",
-      "url": "built-in/step-images/pivot-turn.svg"
+      "url": "built-in/step-images/resolucion.svg"
     }
   },
   {
-    "id": "jazz-box",
-    "name": "Jazz Box",
-    "description": "Cross one foot over the other, step back, step to the side, then step forward. Your feet draw a box.",
+    "id": "sistema-paralelo",
+    "name": "Sistema paralelo",
+    "description": "Walking in the parallel system: the partners step with opposite legs, mirroring each other. The usual way of walking together.",
     "image": {
       "kind": "url",
-      "url": "built-in/step-images/jazz-box.svg"
+      "url": "built-in/step-images/sistema-paralelo.svg"
     }
   },
   {
-    "id": "heel-dig",
-    "name": "Heel Dig",
-    "description": "Touch your heel forward on the floor without putting weight on it, then bring the foot back beside the other.",
+    "id": "sistema-cruzado",
+    "name": "Sistema cruzado",
+    "description": "Walking in the cross system: both partners step with the same leg (both right or both left), which opens the door to cruzadas and many figures.",
     "image": {
       "kind": "url",
-      "url": "built-in/step-images/heel-dig.svg"
+      "url": "built-in/step-images/sistema-cruzado.svg"
     }
   },
   {
-    "id": "triple-step",
-    "name": "Triple Step",
-    "description": "Three quick steps in two beats: step, close, step. Counted \"1 & 2\".",
+    "id": "cruzada",
+    "name": "Cruzada",
+    "description": "The cross. The follower crosses the left foot in front of the right, the signature position of the basic, from which the dance flows on.",
     "image": {
       "kind": "url",
-      "url": "built-in/step-images/triple-step.svg"
+      "url": "built-in/step-images/cruzada.svg"
+    }
+  },
+  {
+    "id": "cadencia",
+    "name": "Cadencia",
+    "description": "A rocking change of weight: forward onto one foot, then back onto the other. Used to mark the music, wait, or change direction in a small space.",
+    "image": {
+      "kind": "url",
+      "url": "built-in/step-images/cadencia.svg"
+    }
+  },
+  {
+    "id": "corrida",
+    "name": "Corrida",
+    "description": "Quick running steps that travel, usually two steps in one beat. Common in milonga and in lively tango phrases.",
+    "image": {
+      "kind": "url",
+      "url": "built-in/step-images/corrida.svg"
+    }
+  },
+  {
+    "id": "traspie",
+    "name": "Traspié",
+    "description": "Three quick weight changes in the time of two beats (step, change, step), used to dance double time, especially in milonga.",
+    "image": {
+      "kind": "url",
+      "url": "built-in/step-images/traspie.svg"
+    }
+  },
+  {
+    "id": "doble-tiempo",
+    "name": "Doble tiempo",
+    "description": "Double time: two quick steps in each beat, used to play with the rhythm in tango and milonga.",
+    "image": {
+      "kind": "url",
+      "url": "built-in/step-images/doble-tiempo.svg"
+    }
+  },
+  {
+    "id": "ocho-adelante",
+    "name": "Ocho adelante",
+    "description": "Forward ocho. The follower pivots on the standing foot and steps forward across the leader, then pivots and steps forward the other way, drawing a figure eight.",
+    "image": {
+      "kind": "url",
+      "url": "built-in/step-images/ocho-adelante.svg"
+    }
+  },
+  {
+    "id": "ocho-atras",
+    "name": "Ocho atrás",
+    "description": "Back ocho. The follower pivots and steps back across the leader, then pivots and steps back the other way, hips turning while the chest stays with the partner.",
+    "image": {
+      "kind": "url",
+      "url": "built-in/step-images/ocho-atras.svg"
+    }
+  },
+  {
+    "id": "ocho-cortado",
+    "name": "Ocho cortado",
+    "description": "A \"cut\" ocho: the follower starts forward, rebounds, and closes with a quick cross. Very common in close embrace on a crowded floor.",
+    "image": {
+      "kind": "url",
+      "url": "built-in/step-images/ocho-cortado.svg"
+    }
+  },
+  {
+    "id": "ocho-milonguero",
+    "name": "Ocho milonguero",
+    "description": "A small ocho for the close embrace: little pivots and short steps, chest staying with the partner.",
+    "image": {
+      "kind": "url",
+      "url": "built-in/step-images/ocho-milonguero.svg"
+    }
+  },
+  {
+    "id": "giro",
+    "name": "Giro",
+    "description": "A turn. The follower walks around the leader with forward, side, back and side steps (the molinete) while the leader pivots in the centre.",
+    "image": {
+      "kind": "url",
+      "url": "built-in/step-images/giro.svg"
+    }
+  },
+  {
+    "id": "molinete",
+    "name": "Molinete",
+    "description": "The \"windmill\": the follower circles the leader with forward, side, back and side steps, pivoting between them. The engine of the giro.",
+    "image": {
+      "kind": "url",
+      "url": "built-in/step-images/molinete.svg"
+    }
+  },
+  {
+    "id": "media-luna",
+    "name": "Media luna",
+    "description": "The \"half moon\": half a giro, a curve of side, back and side steps around the partner.",
+    "image": {
+      "kind": "url",
+      "url": "built-in/step-images/media-luna.svg"
+    }
+  },
+  {
+    "id": "media-vuelta",
+    "name": "Media vuelta",
+    "description": "A half turn: a pivot on one foot that changes the couple's direction by half a circle.",
+    "image": {
+      "kind": "url",
+      "url": "built-in/step-images/media-vuelta.svg"
+    }
+  },
+  {
+    "id": "enrosque",
+    "name": "Enrosque",
+    "description": "The leader's corkscrew: pivoting on one foot with the free foot wrapped behind, while the follower walks the molinete around.",
+    "image": {
+      "kind": "url",
+      "url": "built-in/step-images/enrosque.svg"
+    }
+  },
+  {
+    "id": "lapiz",
+    "name": "Lápiz",
+    "description": "The \"pencil\": while pivoting, the leader draws a circle on the floor with the free foot's toe.",
+    "image": {
+      "kind": "url",
+      "url": "built-in/step-images/lapiz.svg"
+    }
+  },
+  {
+    "id": "calesita",
+    "name": "Calesita",
+    "description": "The \"carousel\": the follower balances on one foot, free leg relaxed, while the leader walks around, turning the follower in place.",
+    "image": {
+      "kind": "url",
+      "url": "built-in/step-images/calesita.svg"
+    }
+  },
+  {
+    "id": "boleo",
+    "name": "Boleo",
+    "description": "When the leader reverses a pivot, the follower's free leg swings out and wraps back around the standing leg, knees together, like the crack of a whip.",
+    "image": {
+      "kind": "url",
+      "url": "built-in/step-images/boleo.svg"
+    }
+  },
+  {
+    "id": "gancho",
+    "name": "Gancho",
+    "description": "A hook. With a quick change of direction, the free leg flicks between the partner's legs and back. Keep the knees soft and close together.",
+    "image": {
+      "kind": "url",
+      "url": "built-in/step-images/gancho.svg"
+    }
+  },
+  {
+    "id": "barrida",
+    "name": "Barrida",
+    "description": "A sweep: one partner's foot moves the other's along the floor, keeping contact. The swept foot lets itself be carried.",
+    "image": {
+      "kind": "url",
+      "url": "built-in/step-images/barrida.svg"
+    }
+  },
+  {
+    "id": "arrastre",
+    "name": "Arrastre",
+    "description": "A drag: like a barrida, the partner's foot is carried along the floor, the two feet staying in touch the whole way.",
+    "image": {
+      "kind": "url",
+      "url": "built-in/step-images/arrastre.svg"
+    }
+  },
+  {
+    "id": "amague",
+    "name": "Amague",
+    "description": "A feint: a step that starts and is taken back, often used to begin a move or to play with the music.",
+    "image": {
+      "kind": "url",
+      "url": "built-in/step-images/amague.svg"
+    }
+  },
+  {
+    "id": "planeo",
+    "name": "Planeo",
+    "description": "A glide: the free foot draws a slow arc on the floor while the dancer pivots, often at the end of a phrase.",
+    "image": {
+      "kind": "url",
+      "url": "built-in/step-images/planeo.svg"
+    }
+  },
+  {
+    "id": "adorno",
+    "name": "Adorno",
+    "description": "A decoration: a small flourish with the free foot (a caress, a flick, a circle) that fits the music without disturbing the lead.",
+    "image": {
+      "kind": "url",
+      "url": "built-in/step-images/adorno.svg"
+    }
+  },
+  {
+    "id": "golpecitos",
+    "name": "Golpecitos",
+    "description": "Little taps of the toe or heel on the floor, usually while waiting during a pause or a parada.",
+    "image": {
+      "kind": "url",
+      "url": "built-in/step-images/golpecitos.svg"
+    }
+  },
+  {
+    "id": "rulo",
+    "name": "Rulo",
+    "description": "Small circles drawn with the free foot, a common adorno while the partner pivots or pauses.",
+    "image": {
+      "kind": "url",
+      "url": "built-in/step-images/rulo.svg"
+    }
+  },
+  {
+    "id": "parada",
+    "name": "Parada",
+    "description": "A stop. The leader places a foot against the follower's to pause the follower mid-step, who can adorn before stepping over it (the pasada).",
+    "image": {
+      "kind": "url",
+      "url": "built-in/step-images/parada.svg"
+    }
+  },
+  {
+    "id": "pasada",
+    "name": "Pasada",
+    "description": "Stepping over the partner's foot, usually after a parada. Take your time: it is a moment to adorn.",
+    "image": {
+      "kind": "url",
+      "url": "built-in/step-images/pasada.svg"
+    }
+  },
+  {
+    "id": "mordida",
+    "name": "Mordida",
+    "description": "The \"bite\": one partner's foot is caught between the other's feet, toes pointing in, like a gentle grip.",
+    "image": {
+      "kind": "url",
+      "url": "built-in/step-images/mordida.svg"
+    }
+  },
+  {
+    "id": "sanguchito",
+    "name": "Sanguchito",
+    "description": "The \"little sandwich\": the leader holds the follower's foot between both of the leader's feet, a pause before the follower steps out or over.",
+    "image": {
+      "kind": "url",
+      "url": "built-in/step-images/sanguchito.svg"
+    }
+  },
+  {
+    "id": "bloqueo",
+    "name": "Bloqueo",
+    "description": "A block: the leader places a foot or leg across the partner's path, stopping a movement and changing its direction.",
+    "image": {
+      "kind": "url",
+      "url": "built-in/step-images/bloqueo.svg"
+    }
+  },
+  {
+    "id": "sacada",
+    "name": "Sacada",
+    "description": "One partner steps into the space the other's leg is leaving, gently moving it aside. The step goes through the partner's leg, never against it.",
+    "image": {
+      "kind": "url",
+      "url": "built-in/step-images/sacada.svg"
+    }
+  },
+  {
+    "id": "colgada",
+    "name": "Colgada",
+    "description": "An off-axis turn: both partners lean outward from a shared point and turn around it, counterbalancing each other.",
+    "image": {
+      "kind": "url",
+      "url": "built-in/step-images/colgada.svg"
+    }
+  },
+  {
+    "id": "volcada",
+    "name": "Volcada",
+    "description": "The leader tilts the follower forward off axis; the follower's free leg draws an arc on the floor before coming back upright.",
+    "image": {
+      "kind": "url",
+      "url": "built-in/step-images/volcada.svg"
+    }
+  },
+  {
+    "id": "sentada",
+    "name": "Sentada",
+    "description": "The follower appears to sit on the leader's leg. A stage move, rare on the social floor.",
+    "image": {
+      "kind": "url",
+      "url": "built-in/step-images/sentada.svg"
+    }
+  },
+  {
+    "id": "soltada",
+    "name": "Soltada",
+    "description": "Opening or releasing the embrace, the partners moving apart before joining again. A stage move.",
+    "image": {
+      "kind": "url",
+      "url": "built-in/step-images/soltada.svg"
+    }
+  },
+  {
+    "id": "contrapaso",
+    "name": "Contrapaso",
+    "description": "A counter-step: a weight change that goes the opposite way to the previous step, back and then forward again.",
+    "image": {
+      "kind": "url",
+      "url": "built-in/step-images/contrapaso.svg"
+    }
+  },
+  {
+    "id": "rebote",
+    "name": "Rebote",
+    "description": "A rebound: the step starts out, bounces back, and the weight returns to where it was.",
+    "image": {
+      "kind": "url",
+      "url": "built-in/step-images/rebote.svg"
     }
   }
 ]

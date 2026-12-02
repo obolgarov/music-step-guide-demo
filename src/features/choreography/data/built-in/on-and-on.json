@@ -24,42 +24,42 @@
     {
       "id": "on-and-on-step-1",
       "at": 3.0,
-      "danceStepId": "step-touch"
+      "danceStepId": "caminata"
     },
     {
       "id": "on-and-on-step-2",
       "at": 7.5,
-      "danceStepId": "step-touch"
+      "danceStepId": "caminata"
     },
     {
       "id": "on-and-on-step-3",
       "at": 12.0,
-      "danceStepId": "box-step"
+      "danceStepId": "ocho-adelante"
     },
     {
       "id": "on-and-on-step-4",
       "at": 19.0,
-      "danceStepId": "jazz-box"
+      "danceStepId": "cruzada"
     },
     {
       "id": "on-and-on-step-5",
       "at": 26.0,
-      "danceStepId": "rock-step"
+      "danceStepId": "cadencia"
     },
     {
       "id": "on-and-on-step-6",
       "at": 33.0,
-      "danceStepId": "grapevine"
+      "danceStepId": "salida"
     },
     {
       "id": "on-and-on-step-7",
       "at": 40.0,
-      "danceStepId": "kick-ball-change"
+      "danceStepId": "boleo"
     },
     {
       "id": "on-and-on-step-8",
       "at": 46.0,
-      "danceStepId": "triple-step"
+      "danceStepId": "traspie"
     },
     {
       "id": "on-and-on-step-9",
@@ -68,12 +68,12 @@
     {
       "id": "on-and-on-step-10",
       "at": 58.0,
-      "danceStepId": "pivot-turn"
+      "danceStepId": "giro"
     },
     {
       "id": "on-and-on-step-11",
       "at": 64.0,
-      "danceStepId": "heel-dig"
+      "danceStepId": "parada"
     }
   ]
 }

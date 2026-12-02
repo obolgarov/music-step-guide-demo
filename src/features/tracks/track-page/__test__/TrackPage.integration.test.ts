@@ -8,8 +8,8 @@ import {
 } from '@/test-support/renderWithDependencies';
 import TrackPage from '../TrackPage.svelte';
 
-// The built-in "Sky High" choreography starts: Step Touch 1.9, Step Touch 5.6, Grapevine 9.4,
-// Grapevine 13.1, Box Step 16.9, Rock Step 24.4, an unnamed step at 28.1, Kick Ball Change 30.0…
+// The built-in "Sky High" choreography starts: Caminata 1.9, Caminata 5.6, Salida 9.4,
+// Salida 13.1, Ocho adelante 16.9, Cadencia 24.4, an unnamed step at 28.1, Boleo 30.0…
 // Its song sections: Intro 0, Build-up 15, Drop 30, Breakdown 60.
 
 async function renderTrackPage(trackId = 'sky-high') {
@@ -51,7 +51,7 @@ describe('TrackPage', () => {
     expect(
       screen.getByRole('heading', { level: 1, name: 'Elektronomia – Sky High' }),
     ).toBeVisible();
-    expect(within(reel()).getByRole('button', { name: 'Grapevine at 0:09' })).toBeInTheDocument();
+    expect(within(reel()).getByRole('button', { name: 'Salida at 0:09' })).toBeInTheDocument();
     expect(
       within(reel()).getByRole('button', { name: 'Unnamed step at 0:28' }),
     ).toBeInTheDocument();
@@ -74,14 +74,14 @@ describe('TrackPage', () => {
 
     player.advanceTo(10);
 
-    await vi.waitFor(() => expect(activeCard()).toHaveAccessibleName('Grapevine at 0:09, now'));
-    expect(within(reel()).getByRole('button', { name: 'Grapevine at 0:13' })).toHaveTextContent(
+    await vi.waitFor(() => expect(activeCard()).toHaveAccessibleName('Salida at 0:09, now'));
+    expect(within(reel()).getByRole('button', { name: 'Salida at 0:13' })).toHaveTextContent(
       'in 4s',
     );
-    expect(screen.getByText('Now: Grapevine')).toBeInTheDocument();
+    expect(screen.getByText('Now: Salida')).toBeInTheDocument();
 
     player.advanceTo(17);
-    await vi.waitFor(() => expect(activeCard()).toHaveAccessibleName('Box Step at 0:16, now'));
+    await vi.waitFor(() => expect(activeCard()).toHaveAccessibleName('Ocho adelante at 0:16, now'));
   });
 
   it('keeps the current card in view while following', async () => {
@@ -93,7 +93,7 @@ describe('TrackPage', () => {
     await vi.waitFor(() => expect(scrollIntoView).toHaveBeenCalled());
     const scrolledCard = scrollIntoView.mock.contexts.at(-1) as HTMLElement;
     expect(
-      within(scrolledCard).getByRole('button', { name: 'Grapevine at 0:09, now' }),
+      within(scrolledCard).getByRole('button', { name: 'Salida at 0:09, now' }),
     ).toBeInTheDocument();
   });
 
@@ -103,7 +103,7 @@ describe('TrackPage', () => {
     reel().dispatchEvent(new WheelEvent('wheel', { bubbles: true }));
     scrollIntoView.mockClear();
     player.advanceTo(17);
-    await vi.waitFor(() => expect(activeCard()).toHaveAccessibleName('Box Step at 0:16, now'));
+    await vi.waitFor(() => expect(activeCard()).toHaveAccessibleName('Ocho adelante at 0:16, now'));
     expect(scrollIntoView).not.toHaveBeenCalled();
 
     await userEvent.click(screen.getByRole('button', { name: 'Back to current step' }));
@@ -115,11 +115,11 @@ describe('TrackPage', () => {
   it('jumps to a step when its card is pressed, staying paused', async () => {
     const { player } = await renderReadyTrackPage();
 
-    await userEvent.click(within(reel()).getByRole('button', { name: 'Box Step at 0:16' }));
+    await userEvent.click(within(reel()).getByRole('button', { name: 'Ocho adelante at 0:16' }));
 
     expect(player.currentTime).toBe(16.9);
     expect(player.status).toEqual({ kind: 'paused' });
-    await vi.waitFor(() => expect(activeCard()).toHaveAccessibleName('Box Step at 0:16, now'));
+    await vi.waitFor(() => expect(activeCard()).toHaveAccessibleName('Ocho adelante at 0:16, now'));
   });
 
   it('shows a tick on the seek bar for each step', async () => {
