@@ -4,6 +4,8 @@ on:
   push:
     branches: [main]
   pull_request:
+  # Also run by the deploy workflow before it publishes.
+  workflow_call:
 
 jobs:
   verify:
