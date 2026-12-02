@@ -103,6 +103,30 @@ describe('Choreography', () => {
     });
   });
 
+  describe('dance steps used in the choreography', () => {
+    const choreography = Choreography.empty(trackId)
+      .addStep({ at: 1, danceStepId: basic, note: 'start' })
+      .addStep({ at: 2, danceStepId: turn })
+      .addStep({ at: 3, danceStepId: basic });
+
+    it('counts the steps using a dance step', () => {
+      expect(choreography.countStepsUsing(basic)).toBe(2);
+      expect(choreography.countStepsUsing('unused')).toBe(0);
+    });
+
+    it('makes the steps using a dance step unnamed, keeping their times and notes', () => {
+      const updated = choreography.unnameStepsUsing(basic);
+
+      expect(updated.countStepsUsing(basic)).toBe(0);
+      expect(updated.steps.map((step) => [step.at, step.danceStepId, step.note])).toEqual([
+        [1, undefined, 'start'],
+        [2, turn, undefined],
+        [3, undefined, undefined],
+      ]);
+      expect(updated.steps[0]).not.toHaveProperty('danceStepId');
+    });
+  });
+
   describe('active and next step', () => {
     const choreography = choreographyWithSteps(4, 8, 12);
 

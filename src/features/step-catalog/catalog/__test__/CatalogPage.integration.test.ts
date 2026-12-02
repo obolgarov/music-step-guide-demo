@@ -1,0 +1,163 @@
+import { fireEvent, screen, within } from '@testing-library/svelte';
+import userEvent from '@testing-library/user-event';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { AppDependencies } from '@/app/createDependencies';
+import { Choreography } from '@/domain/choreography';
+import {
+  createTestDependencies,
+  renderWithDependencies,
+} from '@/test-support/renderWithDependencies';
+import CatalogPage from '../CatalogPage.svelte';
+
+let dependencies: AppDependencies;
+
+async function renderCatalog() {
+  renderWithDependencies(CatalogPage, {}, dependencies);
+  await screen.findByRole('heading', { name: 'Built-in steps' });
+}
+
+function section(name: string) {
+  return screen.getByRole('region', { name });
+}
+
+async function addDanceStep(name: string, imageLink = 'https://example.com/spin.png') {
+  await userEvent.click(screen.getByRole('button', { name: '+ Add dance step' }));
+  const editor = screen.getByRole('dialog', { name: 'Add dance step' });
+  await userEvent.type(within(editor).getByLabelText('Name'), name);
+  await userEvent.type(within(editor).getByLabelText('Description'), 'Turn on the spot.');
+  await userEvent.type(within(editor).getByLabelText('Image link'), imageLink);
+  await userEvent.click(within(editor).getByRole('button', { name: 'Add dance step' }));
+  await vi.waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+}
+
+describe('CatalogPage', () => {
+  beforeEach(async () => {
+    dependencies = await createTestDependencies();
+  });
+
+  it('shows the built-in dance steps, read-only', async () => {
+    await renderCatalog();
+
+    const builtIn = section('Built-in steps');
+    expect(within(builtIn).getByRole('article', { name: 'Grapevine' })).toBeInTheDocument();
+    expect(within(builtIn).queryByRole('button', { name: /^Actions for/ })).not.toBeInTheDocument();
+    expect(
+      within(section('Your steps')).getByText("You haven't added any steps yet."),
+    ).toBeVisible();
+  });
+
+  it('searches names and descriptions', async () => {
+    await renderCatalog();
+
+    await userEvent.type(screen.getByLabelText('Search steps'), 'heel');
+
+    const names = within(section('Built-in steps'))
+      .getAllByRole('article')
+      .map((card) => card.getAttribute('aria-label'));
+    expect(names).toEqual(['Heel Dig']);
+  });
+
+  it('adds a dance step, with a preview of its image', async () => {
+    await renderCatalog();
+
+    await userEvent.click(screen.getByRole('button', { name: '+ Add dance step' }));
+    const editor = screen.getByRole('dialog', { name: 'Add dance step' });
+    expect(within(editor).getByRole('button', { name: 'Add dance step' })).toBeDisabled();
+    await userEvent.type(within(editor).getByLabelText('Name'), 'Spin');
+    await userEvent.type(within(editor).getByLabelText('Image link'), 'not a link');
+    expect(within(editor).getByText('Enter a web address starting with https://')).toBeVisible();
+    expect(within(editor).getByRole('button', { name: 'Add dance step' })).toBeDisabled();
+
+    await userEvent.clear(within(editor).getByLabelText('Image link'));
+    await userEvent.type(
+      within(editor).getByLabelText('Image link'),
+      'https://example.com/spin.png',
+    );
+    expect(within(editor).getByRole('img', { name: 'Image preview' })).toHaveAttribute(
+      'src',
+      'https://example.com/spin.png',
+    );
+    await userEvent.click(within(editor).getByRole('button', { name: 'Add dance step' }));
+
+    expect(
+      await within(section('Your steps')).findByRole('article', { name: 'Spin' }),
+    ).toBeInTheDocument();
+    expect((await dependencies.danceStepRepository.listDanceSteps()).map((s) => s.name)).toContain(
+      'Spin',
+    );
+  });
+
+  it("explains in the preview when the image can't be loaded", async () => {
+    await renderCatalog();
+
+    await userEvent.click(screen.getByRole('button', { name: '+ Add dance step' }));
+    await userEvent.type(screen.getByLabelText('Image link'), 'https://example.com/missing.png');
+    await fireEvent.error(screen.getByRole('img', { name: 'Image preview' }));
+
+    expect(screen.getByText("The image couldn't be loaded. Check the link.")).toBeVisible();
+  });
+
+  it('edits a dance step', async () => {
+    await renderCatalog();
+    await addDanceStep('Spin');
+
+    await userEvent.click(screen.getByRole('button', { name: 'Actions for Spin' }));
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Edit' }));
+    const editor = screen.getByRole('dialog', { name: 'Edit dance step' });
+    expect(within(editor).getByLabelText('Description')).toHaveValue('Turn on the spot.');
+    await userEvent.clear(within(editor).getByLabelText('Name'));
+    await userEvent.type(within(editor).getByLabelText('Name'), 'Fast spin');
+    await userEvent.click(within(editor).getByRole('button', { name: 'Save' }));
+
+    expect(
+      await within(section('Your steps')).findByRole('article', { name: 'Fast spin' }),
+    ).toBeInTheDocument();
+  });
+
+  it('deletes a dance step that is not used anywhere', async () => {
+    await renderCatalog();
+    await addDanceStep('Spin');
+
+    await userEvent.click(screen.getByRole('button', { name: 'Actions for Spin' }));
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Delete' }));
+    const confirmation = await screen.findByRole('dialog', { name: 'Delete “Spin”?' });
+    expect(within(confirmation).getByText("It isn't used in any track.")).toBeVisible();
+    await userEvent.click(within(confirmation).getByRole('button', { name: 'Delete' }));
+
+    expect(
+      await within(section('Your steps')).findByText("You haven't added any steps yet."),
+    ).toBeVisible();
+  });
+
+  it('warns which tracks use a dance step, and keeps those steps as unnamed steps', async () => {
+    await renderCatalog();
+    await addDanceStep('Spin');
+    const spin = (await dependencies.danceStepRepository.listDanceSteps()).find(
+      (danceStep) => danceStep.name === 'Spin',
+    )!;
+    const skyHigh = await dependencies.choreographyRepository.getChoreography('sky-high');
+    await dependencies.choreographyRepository.saveChoreography(
+      skyHigh.addStep({ at: 70, danceStepId: spin.id }).addStep({ at: 75, danceStepId: spin.id }),
+    );
+
+    await userEvent.click(screen.getByRole('button', { name: 'Actions for Spin' }));
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Delete' }));
+    const confirmation = await screen.findByRole('dialog', { name: 'Delete “Spin”?' });
+    expect(within(confirmation).getByRole('listitem')).toHaveTextContent(
+      'Elektronomia – Sky High (2 steps)',
+    );
+    expect(within(confirmation).getByText(/stay where they are, as unnamed steps/)).toBeVisible();
+    await userEvent.click(within(confirmation).getByRole('button', { name: 'Delete' }));
+
+    await vi.waitFor(async () =>
+      expect(await dependencies.danceStepRepository.findDanceStep(spin.id)).toBeUndefined(),
+    );
+    const updated: Choreography =
+      await dependencies.choreographyRepository.getChoreography('sky-high');
+    expect(updated.countStepsUsing(spin.id)).toBe(0);
+    expect(updated.steps.filter((step) => step.at === 70 || step.at === 75)).toEqual([
+      expect.not.objectContaining({ danceStepId: expect.anything() }),
+      expect.not.objectContaining({ danceStepId: expect.anything() }),
+    ]);
+  });
+});

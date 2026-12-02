@@ -289,10 +289,15 @@ src/
       delete-song-section/
       data/                           ChoreographyRepository, built-in/ default choreographies
       index.ts                        (dependencies.ts added once its views need dependencies)
-    step-catalog/                   browsing and managing dance steps (phase 7)
-      catalog/                        CatalogPage
+    step-catalog/                   browsing and managing dance steps
+      catalog/                        CatalogPage, DanceStepCard, the StepCatalog state
+      dance-step-editor/              DanceStepEditorSheet (with image preview)
+      add-dance-step/,                the dance step use cases: addDanceStep, editDanceStep,
+      edit-dance-step/,                 deleteDanceStep (+ findDanceStepUsage,
+      delete-dance-step/                DeleteDanceStepConfirmation)
       data/                           DanceStepRepository, built-in/dance-steps.json
-      index.ts                        (dependencies.ts added once its views need dependencies)
+      dependencies.ts                 incl. TrackLister: a narrow port, so it never imports tracks
+      index.ts
 
   infrastructure/                 generic technical pieces; no feature knowledge
     storage/                        KeyValueStore, localStorage and in-memory backends, migrations
@@ -788,13 +793,16 @@ stays the same; tests move with their code and must all pass.
   sensible defaults (start at the playhead, end at the next song section's start or the end of the
   track).
 
-### Phase 7: Step catalog
+### Phase 7: Step catalog — done
 
-- Browse and search the catalog. Add, edit and delete user steps using image URLs, with a preview
-  and a fallback image if the link fails.
+- Browse and search the catalog (names and descriptions): "Your steps" and the read-only
+  "Built-in steps". Add, edit and delete user steps using image links, with a live preview, and
+  a fallback (the step's name) wherever an image can't be loaded.
 - Deleting a user step that is used in a choreography shows a warning that lists the tracks where
   it is used. If the user confirms, its step placements stay in place as unnamed steps, so no
   timing work is lost.
+- Still open: whether built-in dance steps should work like built-in tracks (editable but not
+  deletable), see the decision deferred after phase 3.
 
 ### Phase 8: Polish and release
 

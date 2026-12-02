@@ -9,7 +9,7 @@ Starts the app and ties the features together. It contains no feature logic itse
 - `createDependencies.ts`: the composition root. `createDependencies()` builds the repositories on
   a storage backend (running storage migrations), loads each feature's built-in data, and creates
   the player registry. `featureContexts()` turns that into the dependencies each feature declared
-  in its `dependencies.ts`, as Svelte context entries.
+  in its `dependencies.ts` (tracks and step catalog), as Svelte context entries.
 - `NotFoundPage.svelte`: shown for unknown paths.
 
 Subdirectories: [router/](router/) (hash routing), [layout/](layout/) (the frame around every

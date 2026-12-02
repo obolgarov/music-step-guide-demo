@@ -5,7 +5,7 @@
 -->
 <script lang="ts">
   import type { DanceStep, DanceStepId } from '@/domain/choreography';
-  import { TextField } from '@/shared/ui';
+  import { ImageWithFallback, TextField } from '@/shared/ui';
 
   let {
     danceSteps,
@@ -45,7 +45,9 @@
           checked={selectedId === danceStep.id}
           onchange={() => (selectedId = danceStep.id)}
         />
-        <img class="thumbnail" src={danceStep.image.url} alt="" loading="lazy" />
+        <span class="thumbnail" aria-hidden="true">
+          <ImageWithFallback src={danceStep.image.url} fallbackText="" />
+        </span>
         <span>{danceStep.name}</span>
       </label>
     {:else}
@@ -114,9 +116,9 @@
     flex: none;
     width: 2.5rem;
     height: 2.5rem;
+    overflow: hidden;
     border-radius: var(--radius-small);
     background: var(--color-surface-muted);
-    object-fit: cover;
   }
 
   .thumbnail.unnamed {

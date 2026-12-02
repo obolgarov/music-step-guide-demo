@@ -8,7 +8,7 @@
 <script lang="ts">
   import type { DanceStep, StepPlacement } from '@/domain/choreography';
   import { formatTime } from '@/shared/formatTime';
-  import { ActionMenu, type ActionMenuItem } from '@/shared/ui';
+  import { ActionMenu, ImageWithFallback, type ActionMenuItem } from '@/shared/ui';
   import type { StepCardState } from './stepReelItems';
 
   let {
@@ -29,8 +29,6 @@
     /** The editing actions for this step, shown in its "⋯" menu. */
     menuItems?: readonly ActionMenuItem[];
   } = $props();
-
-  let hasImageFailed = $state(false);
 
   const time = $derived(formatTime(step.at));
   /** Under the title: the time (unless it's already the title) and, for the next step, a countdown. */
@@ -55,15 +53,8 @@
     onclick={onJump}
   >
     <span class="image" aria-hidden="true">
-      {#if danceStep && !hasImageFailed}
-        <img
-          src={danceStep.image.url}
-          alt=""
-          loading="lazy"
-          onerror={() => (hasImageFailed = true)}
-        />
-      {:else if danceStep}
-        <span class="image-fallback">{danceStep.name}</span>
+      {#if danceStep}
+        <ImageWithFallback src={danceStep.image.url} fallbackText={danceStep.name} />
       {:else}
         <span class="unnamed-placeholder">◇</span>
       {/if}
@@ -153,19 +144,6 @@
   .active .image {
     width: 7rem;
     height: 7rem;
-  }
-
-  .image img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-
-  .image-fallback {
-    padding: var(--space-1);
-    font-size: var(--font-size-small);
-    text-align: center;
-    color: var(--color-text-muted);
   }
 
   .unnamed-placeholder {

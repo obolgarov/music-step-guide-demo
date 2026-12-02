@@ -3,7 +3,8 @@
 Generic helpers used anywhere. They take plain values and know nothing about the app's domains or
 features (enforced by ESLint).
 
-- [ui/](ui/): generic UI components: `ActionMenu`, `Button`, `Sheet`, `TextField`, `TimeInput`.
+- [ui/](ui/): generic UI components: `ActionMenu`, `Button`, `ImageWithFallback`, `Sheet`,
+  `TextArea`, `TextField`, `TimeInput`.
 - `paths.ts`: the paths of the app's pages (`trackPagePath(trackId)`, `catalogPath`, …) and
   `linkTo(path)` for hash links. Links and the route table both use these.
 - `formatTime.ts`: shows a number of seconds as `1:05` or `1:05.3`; `parseTime.ts` reads a typed

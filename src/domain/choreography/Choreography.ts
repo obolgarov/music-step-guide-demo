@@ -1,3 +1,4 @@
+import type { DanceStepId } from './DanceStep';
 import type { SongSection } from './SongSection';
 import type { StepPlacement, StepTime } from './StepPlacement';
 
@@ -72,6 +73,25 @@ export class Choreography {
   removeStep(placementId: StepPlacement['id']): Choreography {
     this.findStepOrThrow(placementId);
     return this.withSteps(this.steps.filter((step) => step.id !== placementId));
+  }
+
+  /** How many step placements use a dance step. */
+  countStepsUsing(danceStepId: DanceStepId): number {
+    return this.steps.filter((step) => step.danceStepId === danceStepId).length;
+  }
+
+  /**
+   * Makes every placement of a dance step unnamed (e.g. when the dance step is deleted from the
+   * catalog), so the timing of those steps isn't lost.
+   */
+  unnameStepsUsing(danceStepId: DanceStepId): Choreography {
+    return this.withSteps(
+      this.steps.map((step) =>
+        step.danceStepId === danceStepId
+          ? { id: step.id, at: step.at, ...(step.note !== undefined && { note: step.note }) }
+          : step,
+      ),
+    );
   }
 
   /** The most recently started step: the last one at or before `time`. */
