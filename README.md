@@ -33,9 +33,13 @@ pnpm dev                                # http://localhost:5173
 
 ## Deploying
 
-`pnpm build` produces a fully static site in `dist/`. Upload it to any static host. Asset paths
-are relative and routing uses the URL hash (`#/catalog`), so it works from any folder and needs
-no server rewrite rules.
+The app is published to GitHub Pages at <https://obolgarov.github.io/music-step-guide-demo/>.
+Every push to `main` runs the CI checks and, if they pass, builds and deploys the site
+(`.github/workflows/deploy.yml`). It can also be started by hand from the repository's Actions tab.
+
+`pnpm build` produces a fully static site in `dist/`, so any other static host works too. Asset
+paths are relative and routing uses the URL hash (`#/catalog`), so it works from any folder and
+needs no server rewrite rules.
 
 ## Tech stack
 

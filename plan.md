@@ -811,9 +811,8 @@ stays the same; tests move with their code and must all pass.
 - Responsive pass on real devices, accessibility audit, keyboard shortcuts.
 - Empty states and error states (invalid link, video not embeddable, storage full).
 - Playwright end-to-end flows at desktop and mobile sizes.
-- Production build and deployment to a static host (GitHub Pages, Netlify or Cloudflare Pages),
-  including the base path setting. The host's build settings must use pnpm (`pnpm install` and
-  `pnpm build`).
+- Production build and deployment to GitHub Pages (`.github/workflows/deploy.yml`), after the CI
+  checks pass. Done.
 
 ### Later phases (roughly in priority order)
 
@@ -970,5 +969,6 @@ include it. One optional smoke test runs against real YouTube, outside the norma
    the first later phase?
 4. **Several steps at once:** can two steps share the same time (e.g. arms and feet)? The plan
    currently assumes one active step at a time.
-5. **Hosting target:** GitHub Pages, Netlify, Cloudflare Pages or something else? This affects
-   the base path and CI deployment setup.
+5. **Hosting target:** decided: **GitHub Pages**, deployed by GitHub Actions after the CI checks
+   pass. Relative asset paths mean no base path setting is needed. If the app ever needs a server,
+   an API can be added separately (e.g. Cloud Run) without moving the site.
